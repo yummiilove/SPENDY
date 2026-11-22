@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#0B0E11">
+    <meta name="theme-color" content="#0B0D11">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Spendy — Smart Personal Ledger</title>
+    <title>Spendy — Personal Passbook</title>
     
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="styles.css">
@@ -24,13 +24,12 @@
                 <span class="brand-name">Spendy</span>
             </div>
             <div class="header-actions">
-                <button id="mobileExportBtn" class="icon-circle-btn" title="Export CSV" aria-label="Export CSV">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <button id="mobileExportBtn" class="icon-btn-circle" title="Export Passbook CSV" aria-label="Export Passbook CSV">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 </button>
-                <div class="mobile-bal-chip">
-                    <span class="chip-label">Bal</span>
-                    <span id="mobileBalanceHeader">₹0</span>
-                </div>
+                <button id="mobileSyncBalBtn" class="icon-btn-circle" title="Sync Actual Balance" aria-label="Sync Actual Balance">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                </button>
             </div>
         </header>
 
@@ -41,242 +40,326 @@
                     <div class="brand-mark">S</div>
                     <div>
                         <span class="brand-name">Spendy</span>
-                        <span class="brand-sub">Personal Ledger</span>
+                        <span class="brand-sub">Personal Passbook</span>
                     </div>
                 </div>
 
                 <nav class="side-nav">
                     <button class="nav-item active" data-tab="dashboard">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                        <span>Overview</span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <span>Passbook</span>
+                    </button>
+                    <button class="nav-item" data-tab="recurring">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                        <span>Bills &amp; Subs</span>
+                        <span class="nav-badge hidden" id="dueBillsNavBadge">0</span>
                     </button>
                     <button class="nav-item" data-tab="budgets">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                         <span>Budgets</span>
                     </button>
                     <button class="nav-item" data-tab="analytics">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                         <span>Analytics</span>
                     </button>
                     <button class="nav-item" data-tab="reports">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        <span>Monthly Audit</span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Audit</span>
                     </button>
                 </nav>
             </div>
 
             <div class="sidebar-bottom">
-                <button id="exportCsvBtn" class="btn-outline-full">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Export Ledger (CSV)</span>
+                <button id="openReconcileDesktop" class="btn-subtle-full">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    <span>Sync Balance</span>
+                </button>
+                <button id="exportCsvBtn" class="btn-subtle-full">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Export CSV</span>
                 </button>
                 <button id="loadDemoBtn" class="btn-ghost-full">Load Sample Data</button>
             </div>
         </aside>
 
-        <!-- Main Content Area -->
+        <!-- Main Canvas -->
         <main class="main-canvas">
             
-            <!-- TAB 1: OVERVIEW / DASHBOARD -->
+            <!-- TAB 1: PASSBOOK HOME -->
             <section id="tab-dashboard" class="tab-view active">
-                <div class="top-hero-grid">
-                    <!-- Fintech Hero Wallet Card -->
-                    <div class="wallet-hero-card">
-                        <div class="wallet-top">
-                            <div>
-                                <span class="wallet-label">Available Balance</span>
-                                <div class="wallet-balance" id="totalBalance">₹0.00</div>
-                            </div>
-                            <div class="savings-pill" id="savingsRatePill">
-                                <span class="dot"></span>
-                                <span id="savingsRate">0% saved</span>
-                            </div>
-                        </div>
-
-                        <div class="wallet-metrics">
-                            <div class="metric-pill income">
-                                <div class="metric-icon">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-                                </div>
-                                <div>
-                                    <span class="m-label">Total Income</span>
-                                    <span class="m-val" id="totalIncome">₹0.00</span>
+                <div class="home-column">
+                    
+                    <!-- Hero Balance Card (Tonal Obsidian Surface with Specular Top Highlight) -->
+                    <div class="hero-card-wrap">
+                        <div class="hero-ambient" aria-hidden="true"></div>
+                        <div class="hero-card">
+                            <div class="hero-top-row">
+                                <span class="hero-label">Available Balance</span>
+                                <div class="account-select-wrap">
+                                    <select id="walletFilterSelect" class="account-pill-select" aria-label="Select Account">
+                                        <option value="all">All Accounts</option>
+                                        <option value="UPI / Bank">UPI / Bank</option>
+                                        <option value="Cash">Cash</option>
+                                        <option value="Savings">Savings</option>
+                                    </select>
                                 </div>
                             </div>
 
-                            <div class="metric-pill expense">
-                                <div class="metric-icon">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                            <!-- Split Rupee + Paise Typography -->
+                            <div class="hero-balance-display" id="totalBalanceDisplay">
+                                <span class="bal-whole" id="balWhole">₹0</span><span class="bal-paise" id="balPaise">.00</span>
+                            </div>
+
+                            <div class="hero-meta-row">
+                                <button type="button" id="safeFloorBadge" class="meta-chip" title="Tap to edit safe floor">
+                                    Safe floor: <strong id="safeFloorText">₹2,000</strong>
+                                </button>
+                                <div class="hero-desktop-actions">
+                                    <button type="button" id="openTransferBtn" class="meta-chip action">⇄ Transfer</button>
+                                    <button type="button" id="openQuickAddDesktop" class="btn-lime-sm">+ New Entry</button>
                                 </div>
-                                <div>
-                                    <span class="m-label">Total Spent</span>
-                                    <span class="m-val" id="totalExpense">₹0.00</span>
+                            </div>
+
+                            <!-- Safe-to-Spend Daily Allowance Progress Bar -->
+                            <div class="safe-spend-footer" id="safeSpendFooter">
+                                <div class="ss-top-line">
+                                    <div class="ss-left">
+                                        <span class="ss-caption">Safe to spend</span>
+                                        <span class="ss-pill-val" id="safeDailyAllowance">₹0 / day</span>
+                                    </div>
+                                    <span class="ss-days" id="safeDaysPill">9 days left</span>
+                                </div>
+                                <div class="ss-track">
+                                    <div class="ss-fill" id="safeSpendBarFill" style="width: 0%;"></div>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="wallet-footer">
-                            <span id="txCountBadge">0 ledger entries</span>
-                            <button id="openQuickAddDesktop" class="btn-lime">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                                <span>New Entry</span>
-                            </button>
-                        </div>
                     </div>
 
-                    <!-- Quick Mini-Insight & Category Snapshot -->
-                    <div class="surface-card quick-snapshot-card">
-                        <div class="card-head-row">
-                            <h3>This Month's Pulse</h3>
-                            <span class="tag-subtle" id="currentMonthTag">Nov 2026</span>
-                        </div>
-                        <div class="pulse-stats">
-                            <div class="pulse-item">
-                                <span class="p-title">Monthly Inflow</span>
-                                <span class="p-num income-color" id="monthInflowVal">₹0</span>
-                            </div>
-                            <div class="pulse-item">
-                                <span class="p-title">Monthly Outflow</span>
-                                <span class="p-num expense-color" id="monthOutflowVal">₹0</span>
-                            </div>
-                            <div class="pulse-item">
-                                <span class="p-title">Avg. Daily Spend</span>
-                                <span class="p-num" id="avgDailySpendVal">₹0</span>
+                    <!-- Single Compact 1-Tap Due Bill Pill (Only shown when a monthly bill is due) -->
+                    <div id="dueBillStrip" class="due-bill-strip hidden">
+                        <div class="dbs-left">
+                            <span class="dbs-dot"></span>
+                            <div class="dbs-text">
+                                <strong id="dueBillTitle">PG Rent</strong>
+                                <span id="dueBillMeta">₹6,500 • due 5th</span>
                             </div>
                         </div>
-                        <div class="top-budget-mini" id="topBudgetMini">
-                            <!-- Populated dynamically with highest utilized budget -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Ledger Section -->
-                <div class="surface-card ledger-section">
-                    <div class="ledger-header">
-                        <div>
-                            <h3>Transaction Ledger</h3>
-                            <p class="sub-caption">Chronological balance trail showing balance before &amp; after every entry</p>
-                        </div>
-                        <div class="ledger-header-actions">
-                            <span class="count-chip" id="filteredCount">0 entries</span>
-                            <button id="toggleFilterDrawer" class="btn-filter-toggle">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                                <span>Filters</span>
-                            </button>
+                        <div class="dbs-right">
+                            <button type="button" id="dueBillPayBtn" class="btn-pay-chip">1-tap Pay</button>
+                            <button type="button" id="dueBillAllBtn" class="dbs-more" title="View all bills" aria-label="View all bills">›</button>
                         </div>
                     </div>
 
-                    <!-- Quick Search + Category Filter Pills -->
-                    <div class="quick-bar">
-                        <div class="search-input-wrap">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="searchTransactions" placeholder="Search title, note or category...">
+                    <!-- Recent Passbook Section -->
+                    <div class="passbook-section">
+                        <div class="passbook-header">
+                            <h2>Recent Passbook</h2>
+                            <div class="passbook-tools">
+                                <button type="button" id="toggleSearchBtn" class="icon-btn-sm" title="Search" aria-label="Search">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                </button>
+                                <button type="button" id="toggleFilterBtn" class="icon-btn-sm" title="Filter &amp; Sort" aria-label="Filter &amp; Sort">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="type-segment" id="typeSegment">
-                            <button type="button" class="seg-btn active" data-type="all">All</button>
-                            <button type="button" class="seg-btn" data-type="income">Income</button>
-                            <button type="button" class="seg-btn" data-type="expense">Expense</button>
-                        </div>
-                    </div>
-
-                    <!-- Collapsible Advanced Filters -->
-                    <div id="advancedFilters" class="advanced-filters hidden">
-                        <select id="filterCategory" class="field-select">
-                            <option value="all">All Categories</option>
-                            <option value="Food">Food &amp; Dining</option>
-                            <option value="Travel">Travel &amp; Transit</option>
-                            <option value="Shopping">Shopping</option>
-                            <option value="Bills">Bills &amp; Utilities</option>
-                            <option value="Salary">Salary &amp; Earnings</option>
-                            <option value="Investment">Investments</option>
-                            <option value="General">Other / General</option>
-                        </select>
-
-                        <select id="sortBy" class="field-select">
-                            <option value="newest">Chronological: Newest First</option>
-                            <option value="oldest">Chronological: Oldest First</option>
-                            <option value="highest">Amount: High to Low</option>
-                            <option value="lowest">Amount: Low to High</option>
-                        </select>
-
-                        <div class="date-range-inputs">
-                            <input type="date" id="filterFromDate" aria-label="From date">
-                            <span>to</span>
-                            <input type="date" id="filterToDate" aria-label="To date">
+                        <!-- Collapsible Search Bar -->
+                        <div id="searchBarDrawer" class="collapsible-drawer hidden">
+                            <div class="clean-search-box">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="searchTransactions" placeholder="Search merchant, wallet, or note...">
+                                <button type="button" id="clearSearchBtn" class="clear-x hidden">&times;</button>
+                            </div>
                         </div>
 
-                        <button id="resetFiltersBtn" class="btn-link">Clear all</button>
-                    </div>
-
-                    <!-- Transaction Feed -->
-                    <div id="transactionList" class="ledger-list"></div>
-                </div>
-            </section>
-
-            <!-- TAB 2: BUDGETS -->
-            <section id="tab-budgets" class="tab-view">
-                <div class="view-title-bar">
-                    <div>
-                        <h2>Category Budgets</h2>
-                        <p>Set monthly spending caps and monitor live burn rates.</p>
-                    </div>
-                </div>
-
-                <div class="budgets-grid">
-                    <div class="surface-card">
-                        <h3>Set Monthly Limit</h3>
-                        <form id="budgetForm" class="stacked-form">
-                            <div class="field-block">
-                                <label for="budgetCategory">Category</label>
-                                <select id="budgetCategory" class="field-input">
+                        <!-- Collapsible Filter Drawer -->
+                        <div id="filterDrawer" class="collapsible-drawer hidden">
+                            <div class="filter-chips-row" id="typeSegment">
+                                <button type="button" class="f-chip active" data-type="all">All</button>
+                                <button type="button" class="f-chip" data-type="expense">Expenses</button>
+                                <button type="button" class="f-chip" data-type="income">Income</button>
+                                <button type="button" class="f-chip" data-type="transfer">Transfers</button>
+                            </div>
+                            <div class="filter-selects-row">
+                                <select id="filterCategory" class="clean-select">
+                                    <option value="all">All Categories</option>
                                     <option value="Food">Food &amp; Dining</option>
                                     <option value="Travel">Travel &amp; Transit</option>
                                     <option value="Shopping">Shopping</option>
                                     <option value="Bills">Bills &amp; Utilities</option>
-                                    <option value="General">Other / General</option>
+                                    <option value="Subscriptions">Subscriptions</option>
+                                    <option value="Salary">Salary &amp; Earnings</option>
+                                    <option value="Investment">Investments</option>
+                                    <option value="Transfer">Transfers</option>
+                                    <option value="Adjustment">Balance Sync</option>
+                                    <option value="General">General</option>
                                 </select>
+                                <select id="sortBy" class="clean-select">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="highest">Highest Amount</option>
+                                    <option value="lowest">Lowest Amount</option>
+                                </select>
+                                <button type="button" id="resetFiltersBtn" class="btn-reset-text">Reset</button>
                             </div>
-                            <div class="field-block">
-                                <label for="budgetLimit">Monthly Cap (₹)</label>
-                                <input type="number" id="budgetLimit" class="field-input" placeholder="e.g. 5000" min="1" step="1" required>
-                            </div>
-                            <button type="submit" class="btn-lime full-w">Save Limit</button>
-                        </form>
-                    </div>
+                        </div>
 
-                    <div class="surface-card">
-                        <h3>Active Month Limits</h3>
-                        <div id="budgetBarsList" class="budget-bars-stack"></div>
+                        <!-- Clean Borderless Passbook List -->
+                        <div id="transactionList" class="passbook-feed"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 3: ANALYTICS -->
+            <!-- TAB 2: BILLS & SUBSCRIPTIONS -->
+            <section id="tab-recurring" class="tab-view">
+                <div class="subpage-header">
+                    <div>
+                        <h2>Bills &amp; Subscriptions</h2>
+                        <p>Fixed monthly commitments with 1-tap passbook logging</p>
+                    </div>
+                    <div class="header-stat-pill">
+                        <span>Monthly Fixed</span>
+                        <strong id="recurringTotalMonthly">₹0</strong>
+                    </div>
+                </div>
+
+                <div class="two-col-layout">
+                    <div class="surface-panel">
+                        <h3>Add Fixed Bill</h3>
+                        <form id="recurringForm" class="clean-form">
+                            <div class="input-group">
+                                <label for="recTitle">Title</label>
+                                <input type="text" id="recTitle" class="clean-input" placeholder="e.g. PG Rent, Airtel Fiber" required>
+                            </div>
+                            <div class="split-2">
+                                <div class="input-group">
+                                    <label for="recAmount">Amount (₹)</label>
+                                    <input type="number" id="recAmount" class="clean-input" placeholder="6500" min="1" step="0.01" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="recDueDay">Due Day</label>
+                                    <input type="number" id="recDueDay" class="clean-input" min="1" max="31" value="5" required>
+                                </div>
+                            </div>
+                            <div class="split-2">
+                                <div class="input-group">
+                                    <label for="recCategory">Category</label>
+                                    <select id="recCategory" class="clean-input">
+                                        <option value="Bills">Bills &amp; Rent</option>
+                                        <option value="Subscriptions">Subscriptions</option>
+                                        <option value="Travel">Transit Pass</option>
+                                        <option value="Food">Mess / Tiffin</option>
+                                        <option value="General">General</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="recWallet">Wallet</label>
+                                    <select id="recWallet" class="clean-input">
+                                        <option value="UPI / Bank">UPI / Bank</option>
+                                        <option value="Cash">Cash</option>
+                                        <option value="Savings">Savings</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-lime-full">Add Recurring Bill</button>
+                        </form>
+                    </div>
+
+                    <div class="surface-panel">
+                        <div class="panel-top-row">
+                            <h3>This Month's Checklist</h3>
+                            <span class="muted-tag" id="recMonthLabel">Nov 2026</span>
+                        </div>
+                        <div id="recurringListContainer" class="clean-list-stack"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: BUDGETS -->
+            <section id="tab-budgets" class="tab-view">
+                <div class="subpage-header">
+                    <div>
+                        <h2>Monthly Budgets</h2>
+                        <p>Category caps power your daily Safe-to-Spend allowance</p>
+                    </div>
+                </div>
+
+                <div class="two-col-layout">
+                    <div class="surface-panel">
+                        <h3>Set Category Cap</h3>
+                        <form id="budgetForm" class="clean-form">
+                            <div class="input-group">
+                                <label for="budgetCategory">Category</label>
+                                <select id="budgetCategory" class="clean-input">
+                                    <option value="Food">Food &amp; Dining</option>
+                                    <option value="Travel">Travel &amp; Transit</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Bills">Bills &amp; Utilities</option>
+                                    <option value="Subscriptions">Subscriptions</option>
+                                    <option value="General">General</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="budgetLimit">Monthly Limit (₹)</label>
+                                <input type="number" id="budgetLimit" class="clean-input" placeholder="e.g. 4500" min="1" step="1" required>
+                            </div>
+                            <button type="submit" class="btn-lime-full">Save Cap</button>
+                        </form>
+                    </div>
+
+                    <div class="surface-panel">
+                        <h3>Active Limits</h3>
+                        <div id="budgetBarsList" class="clean-list-stack"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ANALYTICS -->
             <section id="tab-analytics" class="tab-view">
-                <div class="view-title-bar">
+                <div class="subpage-header">
                     <div>
                         <h2>Spending Analytics</h2>
-                        <p>Visual breakdown of cash inflows, outflows, and category distribution.</p>
+                        <p>Category breakdown and cashflow velocity</p>
+                    </div>
+                    <div class="header-stat-pill">
+                        <span>Savings Rate</span>
+                        <strong id="analyticsSavingsRate">0%</strong>
+                    </div>
+                </div>
+
+                <div class="kpi-strip-3">
+                    <div class="surface-panel mini-kpi">
+                        <span>Total Inflow</span>
+                        <strong class="income-text" id="totalIncome">₹0.00</strong>
+                    </div>
+                    <div class="surface-panel mini-kpi">
+                        <span>Total Outflow</span>
+                        <strong class="expense-text" id="totalExpense">₹0.00</strong>
+                    </div>
+                    <div class="surface-panel mini-kpi">
+                        <span>Logged Entries</span>
+                        <strong id="txCountBadge">0</strong>
                     </div>
                 </div>
 
                 <div class="charts-grid">
-                    <div class="surface-card">
+                    <div class="surface-panel">
                         <h3>Outflow by Category</h3>
                         <div class="chart-box">
                             <canvas id="categoryDonutChart"></canvas>
                         </div>
                     </div>
 
-                    <div class="surface-card">
+                    <div class="surface-panel">
                         <h3>6-Month Cashflow</h3>
                         <div class="chart-box">
                             <canvas id="monthlyBarChart"></canvas>
                         </div>
                     </div>
 
-                    <div class="surface-card span-2">
+                    <div class="surface-panel span-2">
                         <h3>Daily Spending Trajectory</h3>
                         <div class="chart-box">
                             <canvas id="spendingTrendChart"></canvas>
@@ -285,162 +368,208 @@
                 </div>
             </section>
 
-            <!-- TAB 4: MONTHLY AUDIT / REPORTS -->
+            <!-- TAB 5: MONTHLY AUDIT -->
             <section id="tab-reports" class="tab-view">
-                <div class="view-title-bar">
+                <div class="subpage-header">
                     <div>
                         <h2>Monthly Audit</h2>
-                        <p>Compare month-over-month spending efficiency and net savings.</p>
+                        <p>Month-over-month comparison and retained savings</p>
                     </div>
-                    <input type="month" id="reportMonthSelector" class="field-input month-picker">
+                    <input type="month" id="reportMonthSelector" class="clean-input month-input">
                 </div>
 
-                <div class="audit-kpis">
-                    <div class="surface-card kpi-tile">
-                        <span class="kpi-label">Inflow</span>
-                        <div class="kpi-number income-color" id="repIncome">₹0.00</div>
+                <div class="kpi-strip-4">
+                    <div class="surface-panel mini-kpi">
+                        <span>Inflow</span>
+                        <strong class="income-text" id="repIncome">₹0.00</strong>
                     </div>
-                    <div class="surface-card kpi-tile">
-                        <span class="kpi-label">Outflow</span>
-                        <div class="kpi-number expense-color" id="repExpense">₹0.00</div>
+                    <div class="surface-panel mini-kpi">
+                        <span>Outflow</span>
+                        <strong class="expense-text" id="repExpense">₹0.00</strong>
                     </div>
-                    <div class="surface-card kpi-tile">
-                        <span class="kpi-label">Net Retained</span>
-                        <div class="kpi-number" id="repNet">₹0.00</div>
+                    <div class="surface-panel mini-kpi">
+                        <span>Net Retained</span>
+                        <strong id="repNet">₹0.00</strong>
                     </div>
-                    <div class="surface-card kpi-tile">
-                        <span class="kpi-label">Highest Spend</span>
-                        <div class="kpi-number accent-color" id="repTopCategory">—</div>
+                    <div class="surface-panel mini-kpi">
+                        <span>Top Category</span>
+                        <strong class="lime-text" id="repTopCategory">—</strong>
                     </div>
                 </div>
 
-                <div class="surface-card">
-                    <h3>Month-over-Month Benchmark</h3>
-                    <div id="repComparisonDetails" class="benchmark-list"></div>
+                <div class="surface-panel" style="margin-top: 16px;">
+                    <h3>Benchmark Summary</h3>
+                    <div id="repComparisonDetails" class="clean-list-stack" style="margin-top: 12px;"></div>
                 </div>
             </section>
         </main>
 
-        <!-- Mobile Bottom Navigation with Center Quick-Add FAB -->
+        <!-- Android Floating Bottom Navigation Dock -->
         <nav class="bottom-dock">
             <button class="dock-btn active" data-tab="dashboard">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                <span>Home</span>
+                <span>Passbook</span>
+            </button>
+            <button class="dock-btn" data-tab="recurring">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                <span>Bills</span>
+            </button>
+            <button id="mobileFabAdd" class="dock-fab" aria-label="New Transaction">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
             <button class="dock-btn" data-tab="budgets">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 <span>Budgets</span>
             </button>
-            <button id="mobileFabAdd" class="dock-fab" aria-label="Add Transaction">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
             <button class="dock-btn" data-tab="analytics">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 <span>Charts</span>
             </button>
-            <button class="dock-btn" data-tab="reports">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span>Audit</span>
-            </button>
         </nav>
     </div>
 
-    <!-- Slide-up / Modal Transaction Composer Drawer -->
+    <!-- Bottom Sheet Transaction Composer (Zero-Neon Frosted Impact Pill + Smart Chips) -->
     <div id="composerModal" class="sheet-backdrop hidden">
         <div class="sheet-panel">
             <div class="sheet-handle"></div>
             <div class="sheet-header">
-                <h3 id="formHeading">New Transaction</h3>
+                <h3 id="formHeading">New Entry</h3>
                 <button id="closeComposerBtn" class="close-circle-btn" aria-label="Close">&times;</button>
             </div>
 
             <form id="transactionForm" novalidate>
                 <input type="hidden" id="editTransactionId">
 
-                <!-- Segmented Expense / Income Toggle -->
-                <div class="flow-toggle-box">
-                    <button type="button" class="flow-tab active expense" data-flow="expense">− Expense</button>
-                    <button type="button" class="flow-tab income" data-flow="income">+ Income</button>
+                <!-- 3-Way Segmented Pill Switch -->
+                <div class="flow-pill-bar">
+                    <button type="button" class="flow-tab active" data-flow="expense">Expense</button>
+                    <button type="button" class="flow-tab" data-flow="income">Income</button>
+                    <button type="button" class="flow-tab" data-flow="transfer">Transfer</button>
                     <input type="hidden" id="transactionType" value="expense">
                 </div>
 
-                <!-- Large Amount Input with Quick Preset Chips -->
-                <div class="amount-hero-input">
-                    <span class="currency-prefix">₹</span>
-                    <input id="transactionAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+                <!-- Hero Amount Input -->
+                <div class="hero-amount-wrap">
+                    <span class="rupee-sym">₹</span>
+                    <input id="transactionAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required>
                 </div>
                 <span class="field-error center" id="amountError"></span>
 
-                <div class="quick-amounts">
-                    <button type="button" class="amt-chip" data-amt="50">+₹50</button>
-                    <button type="button" class="amt-chip" data-amt="100">+₹100</button>
-                    <button type="button" class="amt-chip" data-amt="500">+₹500</button>
-                    <button type="button" class="amt-chip" data-amt="1000">+₹1,000</button>
-                </div>
-
-                <!-- Live Balance Preview Pill -->
-                <div class="balance-preview-strip" id="balancePreviewStrip">
-                    <span class="bp-label">Balance Impact:</span>
-                    <span class="bp-flow">
-                        <strong id="previewBeforeBal">₹0.00</strong>
-                        <span class="bp-arrow">→</span>
-                        <strong id="previewAfterBal">₹0.00</strong>
-                    </span>
-                </div>
-
-                <div class="composer-grid">
-                    <div class="field-block">
-                        <label for="transactionTitle">Title / Merchant</label>
-                        <input id="transactionTitle" type="text" class="field-input" placeholder="e.g. Zomato, Metro Card, Stipend" required>
-                        <span class="field-error" id="titleError"></span>
-                    </div>
-
-                    <div class="field-block">
-                        <label for="transactionCategory">Category</label>
-                        <select id="transactionCategory" class="field-input">
-                            <option value="Food">🍔 Food &amp; Dining</option>
-                            <option value="Travel">🚗 Travel &amp; Transit</option>
-                            <option value="Shopping">🛍️ Shopping</option>
-                            <option value="Bills">⚡ Bills &amp; Utilities</option>
-                            <option value="Salary">💰 Salary &amp; Earnings</option>
-                            <option value="Investment">📈 Investments</option>
-                            <option value="General">📦 Other / General</option>
-                        </select>
-                    </div>
-
-                    <div class="field-block">
-                        <label for="transactionDate">Date</label>
-                        <input id="transactionDate" type="date" class="field-input" required>
-                        <span class="field-error" id="dateError"></span>
-                    </div>
-
-                    <div class="field-block">
-                        <label for="transactionNote">Note (Optional)</label>
-                        <input id="transactionNote" type="text" class="field-input" placeholder="UPI ref, split with friends...">
+                <!-- Calm Frosted Slate Balance Impact Pill (Refined 0.5 polish—zero neon glow) -->
+                <div class="impact-pill-row">
+                    <div class="impact-pill" id="impactPill">
+                        <span class="imp-wallet" id="previewWalletLabel">UPI / Bank:</span>
+                        <span class="imp-prev" id="previewBeforeBal">₹0</span>
+                        <span class="imp-arrow">→</span>
+                        <strong class="imp-after" id="previewAfterBal">₹0</strong>
                     </div>
                 </div>
 
-                <div class="sheet-footer">
+                <!-- Smart Quick-Tap Merchant Chips (Zero-typing logging) -->
+                <div class="smart-chips-scroller" id="smartMerchantChips"></div>
+
+                <!-- Compact Pill Selectors Row -->
+                <div class="pill-selectors-row">
+                    <select id="transactionWallet" class="selector-pill" aria-label="Source Wallet">
+                        <option value="UPI / Bank">📱 UPI / Bank</option>
+                        <option value="Cash">💵 Cash</option>
+                        <option value="Savings">🏦 Savings</option>
+                    </select>
+
+                    <select id="transactionToWallet" class="selector-pill hidden" aria-label="Destination Wallet">
+                        <option value="Cash">→ 💵 Cash</option>
+                        <option value="Savings">→ 🏦 Savings</option>
+                        <option value="UPI / Bank">→ 📱 UPI / Bank</option>
+                    </select>
+
+                    <select id="transactionCategory" class="selector-pill" aria-label="Category">
+                        <option value="Food">🍔 Food</option>
+                        <option value="Travel">🚗 Travel</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Bills">⚡ Bills</option>
+                        <option value="Subscriptions">📺 Subs</option>
+                        <option value="Salary">💰 Income</option>
+                        <option value="Investment">📈 Invest</option>
+                        <option value="General">📦 General</option>
+                    </select>
+
+                    <input id="transactionDate" type="date" class="selector-pill date-pill" required>
+                </div>
+                <span class="field-error center" id="dateError"></span>
+
+                <!-- Clean Rounded Title & Optional Note -->
+                <div class="composer-inputs">
+                    <input id="transactionTitle" type="text" class="clean-input" placeholder="What was this for? (e.g. Dinner at Canteen)" required>
+                    <span class="field-error" id="titleError"></span>
+                    <input id="transactionNote" type="text" class="clean-input subtle" placeholder="Optional note or UPI ref">
+                </div>
+
+                <div class="sheet-cta-bar">
                     <button id="cancelEditBtn" class="btn-secondary hidden" type="button">Cancel</button>
-                    <button id="addTransactionBtn" class="btn-lime full-w" type="submit">Save Transaction</button>
+                    <button id="addTransactionBtn" class="btn-lime-full" type="submit">Save Expense</button>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Balance Sync / Reconciliation Modal -->
+    <div id="reconcileModal" class="sheet-backdrop hidden">
+        <div class="sheet-panel">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h3>Sync Balance &amp; Floor</h3>
+                <button id="closeReconcileBtn" class="close-circle-btn" aria-label="Close">&times;</button>
+            </div>
+            <p class="sheet-sub">Match your passbook to your actual bank or cash balance without breaking your running trail.</p>
+
+            <form id="reconcileForm" class="clean-form">
+                <div class="input-group">
+                    <label for="recSyncWallet">Wallet</label>
+                    <select id="recSyncWallet" class="clean-input">
+                        <option value="UPI / Bank">UPI / Bank</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Savings">Savings</option>
+                    </select>
+                </div>
+
+                <div class="sync-stat-row">
+                    <span>Passbook Balance</span>
+                    <strong id="recRecordedBal">₹0.00</strong>
+                </div>
+
+                <div class="input-group">
+                    <label for="recActualBal">Actual Balance in Bank / Wallet (₹)</label>
+                    <input type="number" id="recActualBal" step="0.01" inputmode="decimal" class="clean-input" placeholder="Leave blank to keep unchanged">
+                </div>
+
+                <div class="sync-stat-row">
+                    <span>Auto-Adjustment</span>
+                    <strong id="recDiffPreview">₹0.00</strong>
+                </div>
+
+                <div class="input-group">
+                    <label for="minSafeFloorInput">Minimum Safe Balance Floor (₹)</label>
+                    <input type="number" id="minSafeFloorInput" step="100" min="0" inputmode="numeric" class="clean-input" placeholder="2000">
+                </div>
+
+                <button type="submit" class="btn-lime-full">Apply Changes</button>
             </form>
         </div>
     </div>
 
     <!-- Delete Confirmation Modal -->
     <div id="confirmModal" class="sheet-backdrop hidden">
-        <div class="confirm-dialog">
-            <h4>Delete Entry?</h4>
-            <p>Removing this entry will automatically recalculate the before &amp; after balances for subsequent transactions.</p>
-            <div class="dialog-btns">
-                <button id="cancelModalBtn" class="btn-secondary">Keep</button>
+        <div class="confirm-card">
+            <h4>Delete this entry?</h4>
+            <p>All subsequent Prev → After balances will recalculate automatically.</p>
+            <div class="confirm-btns">
+                <button id="cancelModalBtn" class="btn-secondary">Cancel</button>
                 <button id="confirmDeleteBtn" class="btn-danger">Delete</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification with Optional Undo -->
+    <!-- Toast with Undo -->
     <div id="toast" class="toast">
         <span id="toastMsg"></span>
         <button id="toastUndoBtn" class="toast-undo hidden">Undo</button>

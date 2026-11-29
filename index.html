@@ -40,7 +40,7 @@
                     <div class="brand-mark">S</div>
                     <div>
                         <span class="brand-name">Spendy</span>
-                        <span class="brand-sub">Passbook v6</span>
+                        <span class="brand-sub">Passbook v6.1</span>
                     </div>
                 </div>
 
@@ -85,7 +85,7 @@
         <!-- Main Canvas -->
         <main class="main-canvas">
             
-            <!-- TAB 1: PASSBOOK HOME -->
+            <!-- TAB 1: PASSBOOK HOME (Clean Unified Hero Card + Single Strip + Month-Wise Passbook) -->
             <section id="tab-dashboard" class="tab-view active">
                 <div class="home-column">
                     
@@ -118,6 +118,9 @@
                                     <button type="button" id="owedSummaryChip" class="meta-chip owed hidden" title="Money lent to friends">
                                         Owed: <strong id="owedChipAmount">₹0</strong>
                                     </button>
+                                    <button type="button" id="monthSpendSummaryChip" class="meta-chip" title="This month's personal spend">
+                                        This mo: <strong id="thisMonthSpendChip">₹0</strong>
+                                    </button>
                                 </div>
                                 <div class="hero-desktop-actions">
                                     <button type="button" id="openTransferBtn" class="meta-chip action">⇄ Transfer</button>
@@ -147,7 +150,7 @@
                             <span class="dbs-dot" id="actionStripDot"></span>
                             <div class="dbs-text">
                                 <strong id="actionStripTitle">PG Rent</strong>
-                                <span id="actionStripMeta">₹6,500 • due 5th</span>
+                                <span id="actionStripMeta">₹2,500 • due 5th</span>
                             </div>
                         </div>
                         <div class="dbs-right">
@@ -156,10 +159,15 @@
                         </div>
                     </div>
 
-                    <!-- Recent Passbook Section -->
+                    <!-- Recent Passbook Section with Month Filter & Month-Wise Section Banners -->
                     <div class="passbook-section">
                         <div class="passbook-header">
-                            <h2>Recent Passbook</h2>
+                            <div class="pb-header-left">
+                                <h2>Passbook</h2>
+                                <select id="filterMonthSelect" class="month-pill-select" aria-label="Filter by Month">
+                                    <option value="all">All Months</option>
+                                </select>
+                            </div>
                             <div class="passbook-tools">
                                 <button type="button" id="toggleSearchBtn" class="icon-btn-sm" title="Search" aria-label="Search">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -213,18 +221,18 @@
                             </div>
                         </div>
 
-                        <!-- Clean Borderless Passbook List -->
+                        <!-- Month-Wise Grouped Borderless Passbook List -->
                         <div id="transactionList" class="passbook-feed"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 2: BILLS & SPLITS (UNSETTLED LENT MONEY + RECURRING BILLS) -->
+            <!-- TAB 2: BILLS & SPLITS (UNSETTLED LENT MONEY + RECURRING BILLS WITH PASS-THROUGH OPTION) -->
             <section id="tab-recurring" class="tab-view">
                 <div class="subpage-header">
                     <div>
                         <h2>Bills &amp; Splits</h2>
-                        <p>Settle money lent to friends and log fixed monthly bills in 1 tap</p>
+                        <p>Settle money lent to friends and manage fixed monthly bills</p>
                     </div>
                     <div class="header-stat-pill">
                         <span>Owed to You</span>
@@ -249,12 +257,12 @@
                         <form id="recurringForm" class="clean-form">
                             <div class="input-group">
                                 <label for="recTitle">Title</label>
-                                <input type="text" id="recTitle" class="clean-input" placeholder="e.g. PG Rent, Airtel Fiber" required>
+                                <input type="text" id="recTitle" class="clean-input" placeholder="e.g. PG Rent, Wi-Fi" required>
                             </div>
                             <div class="split-2">
                                 <div class="input-group">
                                     <label for="recAmount">Amount (₹)</label>
-                                    <input type="number" id="recAmount" class="clean-input" placeholder="6500" min="1" step="0.01" required>
+                                    <input type="number" id="recAmount" class="clean-input" placeholder="2500" min="1" step="0.01" required>
                                 </div>
                                 <div class="input-group">
                                     <label for="recDueDay">Due Day</label>
@@ -281,6 +289,10 @@
                                     </select>
                                 </div>
                             </div>
+                            <label class="checkbox-pill-row" for="recIsPassThrough">
+                                <input type="checkbox" id="recIsPassThrough">
+                                <span>Pass-through fixed bill (don't count in pocket spend / charts)</span>
+                            </label>
                             <button type="submit" class="btn-lime-full">Add Recurring Bill</button>
                         </form>
                     </div>
@@ -300,7 +312,7 @@
                 <div class="subpage-header">
                     <div>
                         <h2>Monthly Budgets</h2>
-                        <p>Category caps with real-time burn-rate pacing</p>
+                        <p>Category caps with real-time burn-rate pacing (tap any category to view entries)</p>
                     </div>
                 </div>
 
@@ -321,7 +333,7 @@
                             </div>
                             <div class="input-group">
                                 <label for="budgetLimit">Monthly Limit (₹)</label>
-                                <input type="number" id="budgetLimit" class="clean-input" placeholder="e.g. 4500" min="1" step="1" required>
+                                <input type="number" id="budgetLimit" class="clean-input" placeholder="e.g. 500" min="0" step="1" required>
                             </div>
                             <button type="submit" class="btn-lime-full">Save Cap</button>
                         </form>
@@ -334,16 +346,21 @@
                 </div>
             </section>
 
-            <!-- TAB 4: ANALYTICS -->
+            <!-- TAB 4: ANALYTICS & CHARTS -->
             <section id="tab-analytics" class="tab-view">
                 <div class="subpage-header">
                     <div>
                         <h2>Spending Analytics</h2>
-                        <p>Personal outflows (excluding lent/recoverable transfers)</p>
+                        <p>Personal outflows (excludes lent money &amp; pass-through rent)</p>
                     </div>
-                    <div class="header-stat-pill">
-                        <span>Savings Rate</span>
-                        <strong id="analyticsSavingsRate">0%</strong>
+                    <div class="analytics-header-right">
+                        <select id="analyticsMonthFilter" class="clean-select" aria-label="Analytics Month">
+                            <option value="all">All Time</option>
+                        </select>
+                        <div class="header-stat-pill">
+                            <span>Savings Rate</span>
+                            <strong id="analyticsSavingsRate">0%</strong>
+                        </div>
                     </div>
                 </div>
 
@@ -353,7 +370,7 @@
                         <strong class="income-text" id="totalIncome">₹0.00</strong>
                     </div>
                     <div class="surface-panel mini-kpi">
-                        <span>Personal Outflow</span>
+                        <span>Pocket Outflow</span>
                         <strong class="expense-text" id="totalExpense">₹0.00</strong>
                     </div>
                     <div class="surface-panel mini-kpi">
@@ -391,18 +408,18 @@
                 <div class="subpage-header">
                     <div>
                         <h2>Monthly Audit</h2>
-                        <p>Month-over-month comparison, projected spend, and retained savings</p>
+                        <p>Month-over-month comparison, projected spend, and top spend leaks</p>
                     </div>
                     <input type="month" id="reportMonthSelector" class="clean-input month-input">
                 </div>
 
                 <div class="kpi-strip-4">
                     <div class="surface-panel mini-kpi">
-                        <span>Personal Inflow</span>
+                        <span>Total Inflow</span>
                         <strong class="income-text" id="repIncome">₹0.00</strong>
                     </div>
                     <div class="surface-panel mini-kpi">
-                        <span>Personal Outflow</span>
+                        <span>Pocket Outflow</span>
                         <strong class="expense-text" id="repExpense">₹0.00</strong>
                     </div>
                     <div class="surface-panel mini-kpi">
@@ -416,7 +433,7 @@
                 </div>
 
                 <div class="surface-panel" style="margin-top: 16px;">
-                    <h3>Monthly Insights &amp; Benchmark</h3>
+                    <h3>Monthly Insights &amp; Top Expenses</h3>
                     <div id="repComparisonDetails" class="clean-list-stack" style="margin-top: 12px;"></div>
                 </div>
             </section>
@@ -446,7 +463,7 @@
         </nav>
     </div>
 
-    <!-- Bottom Sheet Transaction Composer (Supports Expense, Income, Lend/Split, Transfer + SMS Paste) -->
+    <!-- Bottom Sheet Transaction Composer (Supports Expense, Income, Lend/Split, Transfer + SMS Paste + Pass-Through) -->
     <div id="composerModal" class="sheet-backdrop hidden">
         <div class="sheet-panel">
             <div class="sheet-handle"></div>
@@ -536,6 +553,12 @@
                     </div>
                     <span class="split-share-hint" id="splitShareSummary">Full amount marked as Owed to You (₹0 hits your budget)</span>
                 </div>
+
+                <!-- Pass-Through Toggle (Only visible in Expense mode, e.g. for Rent) -->
+                <label id="passThroughBox" class="checkbox-pill-row" for="txPassThrough">
+                    <input type="checkbox" id="txPassThrough">
+                    <span>Pass-through fixed expense (e.g. Rent — exclude from daily pocket budget)</span>
+                </label>
 
                 <!-- Clean Rounded Title & Optional Note -->
                 <div class="composer-inputs">

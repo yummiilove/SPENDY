@@ -1,12 +1,12 @@
 // State Management
 let transactions = [];
 let budgets = {
-    Food: 250,
-    Travel: 150,
-    Shopping: 0,
-    Bills: 2500,
-    Subscriptions: 0,
-    General: 100
+    Food: 4500,
+    Travel: 2000,
+    Shopping: 3000,
+    Bills: 7500,
+    Subscriptions: 1000,
+    General: 2000
 };
 let recurringBills = [];
 let minSafeBalance = 2000;
@@ -15,7 +15,6 @@ let pendingDeleteId = null;
 let lastDeletedTx = null;
 let activeTypeFilter = "all";
 let activeWalletFilter = "all";
-let activeMonthFilter = "all";
 let expandedTxId = null;
 
 // Chart Instances
@@ -47,8 +46,8 @@ const QUICK_MERCHANT_PRESETS = {
         { label: "Recharge 📱", title: "Mobile Recharge", cat: "Bills" }
     ],
     income: [
-        { label: "From Parents 💰", title: "From Parents", cat: "Salary" },
         { label: "Freelance 💼", title: "Freelance Payout", cat: "Salary" },
+        { label: "Allowance 💰", title: "Monthly Allowance", cat: "Salary" },
         { label: "Cashback ↩️", title: "UPI Cashback", cat: "General" }
     ],
     lent: [
@@ -121,7 +120,6 @@ const actionStripMeta = document.getElementById("actionStripMeta");
 const actionStripBtn = document.getElementById("actionStripBtn");
 const dueBillsNavBadge = document.getElementById("dueBillsNavBadge");
 
-const filterMonthSelect = document.getElementById("filterMonthSelect");
 const transactionList = document.getElementById("transactionList");
 const searchBarDrawer = document.getElementById("searchBarDrawer");
 const filterDrawer = document.getElementById("filterDrawer");
@@ -134,7 +132,6 @@ const filterCategory = document.getElementById("filterCategory");
 const sortBy = document.getElementById("sortBy");
 const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 
-const analyticsMonthFilter = document.getElementById("analyticsMonthFilter");
 const totalIncome = document.getElementById("totalIncome");
 const totalExpense = document.getElementById("totalExpense");
 const analyticsOwedTotal = document.getElementById("analyticsOwedTotal");
@@ -192,12 +189,6 @@ function getCurrentMonthPrefix() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function formatMonthLabel(ym) {
-    if (!ym || ym === "all") return "All Months";
-    const [y, m] = ym.split("-").map(Number);
-    return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-}
-
 function formatCurrency(num, compact = false) {
     const val = Number(num) || 0;
     const sign = val < 0 ? "−" : "";
@@ -206,7 +197,7 @@ function formatCurrency(num, compact = false) {
         return `${sign}₹${(abs / 100000).toFixed(2)}L`;
     }
     if (compact) {
-        return `${sign}₹${abs.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+        return `${sign}₹${abs.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
     }
     return `${sign}₹${abs.toLocaleString("en-IN", {
         minimumFractionDigits: 2,
@@ -231,78 +222,40 @@ function escapeHtml(str) {
     })[m]);
 }
 
-// Storage & Seamless Past Data Loading (Checks v6, v7, v5, v4, v3, v2 and merges/migrates safely)
-function readFirstNonEmptyArray(keys) {
-    for (const k of keys) {
-        const raw = localStorage.getItem(k);
-        if (raw) {
-            try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-            } catch {}
-        }
-    }
-    for (const k of keys) {
-        const raw = localStorage.getItem(k);
-        if (raw) {
-            try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) return parsed;
-            } catch {}
-        }
-    }
-    return [];
-}
-
+// Storage & Migration
 function loadData() {
     try {
-        const loadedTx = readFirstNonEmptyArray([
-            "spendy_transactions_v6",
-            "spendy_transactions_v7",
-            "spendy_transactions_v5",
-            "spendy_transactions_v4",
-            "spendy_transactions_v3",
-            "spendy_transactions_v2"
-        ]);
-        transactions = loadedTx.map(t => ({
+        const rawTx = localStorage.getItem("spendy_transactions_v6")
+            || localStorage.getItem("spendy_transactions_v5")
+            || localStorage.getItem("spendy_transactions_v4")
+            || localStorage.getItem("spendy_transactions_v3")
+            || localStorage.getItem("spendy_transactions_v2");
+        transactions = rawTx ? JSON.parse(rawTx) : [];
+        transactions = transactions.map(t => ({
             ...t,
             wallet: t.wallet || "UPI / Bank"
         }));
 
-        const budgetKeys = [
-            "spendy_budgets_v6",
-            "spendy_budgets_v7",
-            "spendy_budgets_v5",
-            "spendy_budgets_v4",
-            "spendy_budgets_v3",
-            "spendy_budgets_v2"
-        ];
-        for (const k of budgetKeys) {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-                budgets = JSON.parse(raw);
-                break;
-            }
-        }
+        const rawBudgets = localStorage.getItem("spendy_budgets_v6")
+            || localStorage.getItem("spendy_budgets_v5")
+            || localStorage.getItem("spendy_budgets_v4")
+            || localStorage.getItem("spendy_budgets_v3")
+            || localStorage.getItem("spendy_budgets_v2");
+        if (rawBudgets) budgets = JSON.parse(rawBudgets);
 
-        const loadedRec = readFirstNonEmptyArray([
-            "spendy_recurring_v6",
-            "spendy_recurring_v7",
-            "spendy_recurring_v5",
-            "spendy_recurring_v4"
-        ]);
-        recurringBills = loadedRec.length > 0 ? loadedRec : [
-            { id: "rec_pg", title: "PG Rent", amount: 2500, dueDay: 5, category: "Bills", wallet: "UPI / Bank", paidMonths: [] }
+        const rawRec = localStorage.getItem("spendy_recurring_v6")
+            || localStorage.getItem("spendy_recurring_v5")
+            || localStorage.getItem("spendy_recurring_v4");
+        recurringBills = rawRec ? JSON.parse(rawRec) : [
+            { id: "rec_pg", title: "PG Rent", amount: 6500, dueDay: 5, category: "Bills", wallet: "UPI / Bank", paidMonths: [] },
+            { id: "rec_wifi", title: "Wi-Fi Broadband", amount: 599, dueDay: 12, category: "Bills", wallet: "UPI / Bank", paidMonths: [] },
+            { id: "rec_sub", title: "Spotify / YT Student", amount: 119, dueDay: 18, category: "Subscriptions", wallet: "UPI / Bank", paidMonths: [] }
         ];
 
         const storedFloor = localStorage.getItem("spendy_safe_floor_v6")
-            ?? localStorage.getItem("spendy_safe_floor_v7")
             ?? localStorage.getItem("spendy_safe_floor_v5")
             ?? localStorage.getItem("spendy_safe_floor_v4");
         if (storedFloor !== null) minSafeBalance = Number(storedFloor) || 0;
-
-        // Persist immediately under v6 keys so past data is locked in
-        saveData();
     } catch (err) {
         console.error("Load failed", err);
         transactions = [];
@@ -316,7 +269,12 @@ function saveData() {
     localStorage.setItem("spendy_safe_floor_v6", String(minSafeBalance));
 }
 
-// Chronological Passbook & Recoverable Split Engine
+/**
+ * PASSBOOK & RECOVERABLE SPLIT ENGINE
+ * - `expense` & `lent` both reduce actual bank/cash balance immediately (so Prev -> After trail stays 100% true)
+ * - `settlement` increases actual bank/cash balance when a friend returns money
+ * - Personal Expense & Income analytics ignore `lent` portions and `settlement` returns so monthly budgets are never disturbed!
+ */
 function computePassbookState(txList) {
     const chronological = [...txList].sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -369,12 +327,14 @@ function computePassbookState(txList) {
     };
 }
 
+// Helper: Get true personal expense portion of a transaction (0 if fully lent, or `myShare` if split)
 function getPersonalExpensePortion(tx) {
     if (tx.type === "expense") return Number(tx.amount) || 0;
     if (tx.type === "lent") return Number(tx.myShare) || 0;
     return 0;
 }
 
+// Helper: Get recoverable lent portion of a transaction
 function getRecoverablePortion(tx) {
     if (tx.type !== "lent") return 0;
     const total = Number(tx.amount) || 0;
@@ -415,36 +375,6 @@ function setupNavigation() {
     document.getElementById("actionStripAllBtn")?.addEventListener("click", () => switchTab("recurring"));
 }
 
-// Populate Month Filter Pill (Passbook) & Month Dropdown (Analytics)
-function populateMonthDropdowns() {
-    const monthsSet = new Set([getCurrentMonthPrefix()]);
-    transactions.forEach(t => {
-        if (t.date && t.date.length >= 7) monthsSet.add(t.date.slice(0, 7));
-    });
-    const sortedMonths = Array.from(monthsSet).sort().reverse();
-
-    const prevPassbookMonth = filterMonthSelect.value || "all";
-    filterMonthSelect.innerHTML = `<option value="all">All Months</option>`;
-    sortedMonths.forEach(ym => {
-        const opt = document.createElement("option");
-        opt.value = ym;
-        opt.textContent = formatMonthLabel(ym);
-        filterMonthSelect.appendChild(opt);
-    });
-    filterMonthSelect.value = sortedMonths.includes(prevPassbookMonth) ? prevPassbookMonth : "all";
-    activeMonthFilter = filterMonthSelect.value;
-
-    const prevAnalyticsMonth = analyticsMonthFilter.value || "all";
-    analyticsMonthFilter.innerHTML = `<option value="all">All Time</option>`;
-    sortedMonths.forEach(ym => {
-        const opt = document.createElement("option");
-        opt.value = ym;
-        opt.textContent = formatMonthLabel(ym);
-        analyticsMonthFilter.appendChild(opt);
-    });
-    analyticsMonthFilter.value = sortedMonths.includes(prevAnalyticsMonth) ? prevAnalyticsMonth : "all";
-}
-
 // Smart Bank SMS Auto-Parser
 function setupSmsParser() {
     const toggleBtn = document.getElementById("toggleSmsParserBtn");
@@ -463,21 +393,25 @@ function setupSmsParser() {
         const text = rawInput.value.trim();
         if (!text) return;
 
+        // Extract Amount (Rs. 240.00 / INR 1,250 / ₹500)
         const amtMatch = text.match(/(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
         if (amtMatch) {
             const cleanNum = parseFloat(amtMatch[1].replace(/,/g, ""));
             if (!isNaN(cleanNum)) transactionAmount.value = cleanNum;
         }
 
+        // Detect Credit vs Debit
         const isCredit = /(?:credited|received|deposited|refund|cr)/i.test(text);
         setFlowType(isCredit ? "income" : "expense");
 
+        // Extract Merchant ("to Zomato", "at Swiggy", "from Rahul", "VPA xyz@okicici")
         const merchantMatch = text.match(/(?:to|at|from|info[:\s]+)\s*([A-Za-z0-9 &._-]{2,26})(?=\s+(?:on|via|ref|upi|avl|bal|$))/i);
         if (merchantMatch && merchantMatch[1]) {
             const mName = merchantMatch[1].trim();
             transactionTitle.value = mName.charAt(0).toUpperCase() + mName.slice(1);
         }
 
+        // Smart Category Guess
         const lower = text.toLowerCase();
         if (/zomato|swiggy|cafe|food|restaurant|tea|coffee/.test(lower)) transactionCategory.value = "Food";
         else if (/uber|ola|rapido|metro|irctc|fuel|petrol/.test(lower)) transactionCategory.value = "Travel";
@@ -688,7 +622,7 @@ function setupReconcileModal() {
     });
 }
 
-// Backup & Export Modal
+// Backup & Export Modal (CSV + Full JSON Backup/Restore)
 function setupBackupModal() {
     document.getElementById("openBackupDesktop")?.addEventListener("click", () => backupModal.classList.remove("hidden"));
     document.getElementById("mobileBackupBtn")?.addEventListener("click", () => backupModal.classList.remove("hidden"));
@@ -704,7 +638,7 @@ function setupBackupModal() {
 
     document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
         const payload = {
-            version: "spendy-v6.2",
+            version: "spendy-v6",
             exportedAt: new Date().toISOString(),
             transactions,
             budgets,
@@ -758,15 +692,6 @@ function setupEventListeners() {
         refreshUI();
     });
 
-    filterMonthSelect.addEventListener("change", (e) => {
-        activeMonthFilter = e.target.value;
-        renderTransactions();
-    });
-
-    analyticsMonthFilter.addEventListener("change", () => {
-        renderCharts();
-    });
-
     toggleSearchBtn.addEventListener("click", () => {
         const opening = searchBarDrawer.classList.contains("hidden");
         searchBarDrawer.classList.toggle("hidden", !opening);
@@ -807,8 +732,6 @@ function setupEventListeners() {
         searchTransactions.value = "";
         clearSearchBtn.classList.add("hidden");
         activeTypeFilter = "all";
-        activeMonthFilter = "all";
-        filterMonthSelect.value = "all";
         segButtons.forEach(b => b.classList.toggle("active", b.dataset.type === "all"));
         filterCategory.value = "all";
         sortBy.value = "newest";
@@ -879,7 +802,8 @@ function setupEventListeners() {
     budgetForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const cat = budgetCategory.value;
-        const limit = Math.max(0, Number(budgetLimit.value) || 0);
+        const limit = Number(budgetLimit.value);
+        if (limit <= 0) return;
 
         budgets[cat] = limit;
         saveData();
@@ -1036,7 +960,6 @@ function settleLentTransaction(txId) {
 }
 
 function refreshUI() {
-    populateMonthDropdowns();
     updateHeroAndSafeAllowance();
     renderActionStrip();
     renderTransactions();
@@ -1065,6 +988,7 @@ function updateHeroAndSafeAllowance() {
 
     safeFloorText.textContent = formatCurrency(minSafeBalance, true);
 
+    // Unsettled Owed to Me total
     const unsettledList = transactions.filter(t => t.type === "lent" && !t.settled && getRecoverablePortion(t) > 0);
     const totalOwed = unsettledList.reduce((sum, t) => sum + getRecoverablePortion(t), 0);
 
@@ -1075,11 +999,20 @@ function updateHeroAndSafeAllowance() {
         owedSummaryChip.classList.add("hidden");
     }
 
+    // Personal Analytics KPIs (Strictly excludes lent money & settlements!)
+    const inc = transactions.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
+    const exp = transactions.reduce((s, t) => s + getPersonalExpensePortion(t), 0);
+    totalIncome.textContent = formatCurrency(inc);
+    totalExpense.textContent = formatCurrency(exp);
+    analyticsOwedTotal.textContent = formatCurrency(totalOwed);
+    const rate = inc > 0 ? Math.max(0, Math.round(((inc - exp) / inc) * 100)) : 0;
+    analyticsSavingsRate.textContent = `${rate}%`;
+
     // Safe-to-Spend Daily Allowance
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth();
-    const monthPrefix = getCurrentMonthPrefix();
+    const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}`;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
 
@@ -1116,7 +1049,7 @@ function updateHeroAndSafeAllowance() {
     }
 }
 
-// Compact Action Strip on Home
+// Compact Action Strip on Home (Prioritizes Unsettled Lent Splits or Upcoming Monthly Bills)
 let stripActionHandler = null;
 function markRecurringPaid(recId) {
     const bill = recurringBills.find(r => r.id === recId);
@@ -1192,6 +1125,7 @@ actionStripBtn?.addEventListener("click", () => {
 });
 
 function renderBillsAndSplitsTab() {
+    // 1. Pending Splits / Lent Money
     const unsettled = transactions.filter(t => t.type === "lent" && !t.settled && getRecoverablePortion(t) > 0);
     const totalOwed = unsettled.reduce((s, t) => s + getRecoverablePortion(t), 0);
     totalOwedHeader.textContent = formatCurrency(totalOwed, true);
@@ -1222,6 +1156,7 @@ function renderBillsAndSplitsTab() {
         });
     }
 
+    // 2. Recurring Monthly Bills
     const monthPrefix = getCurrentMonthPrefix();
     recurringTotalMonthly.textContent = `Fixed ${formatCurrency(recurringBills.reduce((s, b) => s + Number(b.amount), 0), true)}/mo`;
 
@@ -1265,7 +1200,7 @@ function renderBillsAndSplitsTab() {
     });
 }
 
-// 1. Render Passbook Feed (Month-Wise Division + Month Filter Pill + Daily Closing + Prev -> After Trails)
+// Render Passbook Feed
 function renderTransactions() {
     const query = searchTransactions.value.toLowerCase().trim();
     const cat = filterCategory.value;
@@ -1277,7 +1212,6 @@ function renderTransactions() {
         const matchesWallet = activeWalletFilter === "all"
             || t.wallet === activeWalletFilter
             || (t.type === "transfer" && t.toWallet === activeWalletFilter);
-        const matchesMonth = activeMonthFilter === "all" || (t.date && t.date.startsWith(activeMonthFilter));
         const matchesQuery =
             t.title.toLowerCase().includes(query) ||
             t.category.toLowerCase().includes(query) ||
@@ -1286,7 +1220,7 @@ function renderTransactions() {
         const matchesType = activeTypeFilter === "all" || t.type === activeTypeFilter;
         const matchesCat = cat === "all" || t.category === cat;
 
-        return matchesWallet && matchesMonth && matchesQuery && matchesType && matchesCat;
+        return matchesWallet && matchesQuery && matchesType && matchesCat;
     });
 
     filtered.sort((a, b) => {
@@ -1301,19 +1235,9 @@ function renderTransactions() {
 
     transactionList.innerHTML = "";
     if (filtered.length === 0) {
-        transactionList.innerHTML = `<div class="empty-state-clean">No passbook entries found. Tap <strong>+</strong> below to log a transaction.</div>`;
+        transactionList.innerHTML = `<div class="empty-state-clean">No passbook entries yet. Tap <strong>+</strong> below to log your first transaction.</div>`;
         return;
     }
-
-    // Monthly totals for each month section banner
-    const monthTotalsMap = new Map();
-    filtered.forEach(tx => {
-        const ym = tx.date.slice(0, 7);
-        if (!monthTotalsMap.has(ym)) monthTotalsMap.set(ym, { inflow: 0, outflow: 0 });
-        const entry = monthTotalsMap.get(ym);
-        if (tx.type === "income") entry.inflow += Number(tx.amount) || 0;
-        entry.outflow += getPersonalExpensePortion(tx);
-    });
 
     const dailyClosingMap = new Map();
     [...transactions]
@@ -1324,28 +1248,9 @@ function renderTransactions() {
             dailyClosingMap.set(tx.date, activeWalletFilter === "all" ? tr.afterTotal : tr.afterWallet);
         });
 
-    let lastMonthBanner = null;
     let lastDateHeader = null;
 
     filtered.forEach(item => {
-        const itemMonth = item.date.slice(0, 7);
-
-        // Month-Wise Divider Banner
-        if ((order === "newest" || order === "oldest") && itemMonth !== lastMonthBanner) {
-            lastMonthBanner = itemMonth;
-            const mStat = monthTotalsMap.get(itemMonth) || { inflow: 0, outflow: 0 };
-            const mBanner = document.createElement("div");
-            mBanner.className = "month-group-banner";
-            mBanner.innerHTML = `
-                <strong>${formatMonthLabel(itemMonth)}</strong>
-                <div class="month-group-stats">
-                    <span class="m-in">+${formatCurrency(mStat.inflow, true)}</span>
-                    <span class="m-out">−${formatCurrency(mStat.outflow, true)}</span>
-                </div>
-            `;
-            transactionList.appendChild(mBanner);
-        }
-
         if ((order === "newest" || order === "oldest") && item.date !== lastDateHeader) {
             lastDateHeader = item.date;
             const closingVal = dailyClosingMap.get(item.date);
@@ -1441,7 +1346,7 @@ function formatReadableDate(isoDate) {
     return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-// 2A. Tap-to-Drill-Down Budgets (Clicking any category card filters Passbook to that category for current month)
+// Budgets with Mid-Month Burn-Rate Velocity Indicator
 function renderBudgets() {
     budgetBarsList.innerHTML = "";
     const now = new Date();
@@ -1462,10 +1367,8 @@ function renderBudgets() {
     Object.keys(budgets).forEach(cat => {
         const spent = monthlySpend[cat] || 0;
         const limit = budgets[cat];
-        if (limit <= 0 && spent <= 0) return;
-        const safeLim = Math.max(1, limit);
-        const pct = Math.min(100, Math.round((spent / safeLim) * 100));
-        const rawPct = Math.round((spent / safeLim) * 100);
+        const pct = Math.min(100, Math.round((spent / limit) * 100));
+        const rawPct = Math.round((spent / limit) * 100);
         const rem = limit - spent;
         const barColor = rem < 0 ? 'var(--expense)' : 'var(--lime)';
 
@@ -1478,7 +1381,6 @@ function renderBudgets() {
 
         const tile = document.createElement("div");
         tile.className = "budget-tile";
-        tile.title = `Tap to view ${cat} transactions for this month`;
         tile.innerHTML = `
             <div class="bt-top">
                 <span>${CATEGORY_ICONS[cat] || ''} ${cat} ${paceBadge}</span>
@@ -1490,43 +1392,16 @@ function renderBudgets() {
                 <span>${rem < 0 ? `Over ${formatCurrency(Math.abs(rem), true)}` : `${formatCurrency(rem, true)} left`}</span>
             </div>
         `;
-        tile.addEventListener("click", () => {
-            filterMonthSelect.value = monthPrefix;
-            activeMonthFilter = monthPrefix;
-            filterCategory.value = cat;
-            filterDrawer.classList.remove("hidden");
-            toggleFilterBtn.classList.add("active");
-            switchTab("dashboard");
-            renderTransactions();
-            showToast(`Filtered: ${cat} (${formatMonthLabel(monthPrefix)})`);
-        });
         budgetBarsList.appendChild(tile);
     });
 }
 
-// 2B. Month-Scoped Charts & Analytics
+// Charts (Personal Expenses Only — Never Skewed by Lent Money)
 function renderCharts() {
-    const selectedMonth = analyticsMonthFilter?.value || "all";
-    const scopedTx = selectedMonth === "all"
-        ? transactions
-        : transactions.filter(t => t.date.startsWith(selectedMonth));
-
-    const inc = scopedTx.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
-    const exp = scopedTx.reduce((s, t) => s + getPersonalExpensePortion(t), 0);
-    const totalOwed = transactions
-        .filter(t => t.type === "lent" && !t.settled && getRecoverablePortion(t) > 0)
-        .reduce((s, t) => s + getRecoverablePortion(t), 0);
-
-    totalIncome.textContent = formatCurrency(inc);
-    totalExpense.textContent = formatCurrency(exp);
-    analyticsOwedTotal.textContent = formatCurrency(totalOwed);
-    const rate = inc > 0 ? Math.max(0, Math.round(((inc - exp) / inc) * 100)) : 0;
-    analyticsSavingsRate.textContent = `${rate}%`;
-
     if (typeof Chart === 'undefined') return;
 
     const categoryTotals = {};
-    scopedTx.forEach(t => {
+    transactions.forEach(t => {
         const pExp = getPersonalExpensePortion(t);
         if (pExp > 0) {
             categoryTotals[t.category] = (categoryTotals[t.category] || 0) + pExp;
@@ -1574,8 +1449,8 @@ function renderCharts() {
             data: {
                 labels: sortedMonths.length ? sortedMonths : ['Current'],
                 datasets: [
-                    { label: 'Inflow', data: sortedMonths.map(m => monthMap[m].income), backgroundColor: '#34D399', borderRadius: 6 },
-                    { label: 'Personal Outflow', data: sortedMonths.map(m => monthMap[m].expense), backgroundColor: '#F87171', borderRadius: 6 }
+                    { label: 'Income', data: sortedMonths.map(m => monthMap[m].income), backgroundColor: '#34D399', borderRadius: 6 },
+                    { label: 'Personal Expense', data: sortedMonths.map(m => monthMap[m].expense), backgroundColor: '#F87171', borderRadius: 6 }
                 ]
             },
             options: {
@@ -1591,7 +1466,7 @@ function renderCharts() {
     }
 
     const timelineTotals = {};
-    [...scopedTx]
+    transactions
         .sort((a, b) => a.date.localeCompare(b.date))
         .forEach(t => {
             const pExp = getPersonalExpensePortion(t);
@@ -1630,7 +1505,7 @@ function renderCharts() {
     }
 }
 
-// 3. Monthly Audit with Top 3 Spend Leaks
+// Monthly Audit with Projected Month-End Spend
 function renderMonthlyReport(selectedMonth) {
     if (!selectedMonth) return;
     const currentMonthTx = transactions.filter(t => t.date.startsWith(selectedMonth));
@@ -1675,26 +1550,16 @@ function renderMonthlyReport(selectedMonth) {
         diffText = `${Math.abs(delta).toFixed(1)}% ${higher ? 'more' : 'less'} than ${prevMonthStr}`;
     }
 
+    // Projected Month-End Spend if viewing current month
     const now = new Date();
     const isCurrentMonth = selectedMonth === getCurrentMonthPrefix();
     const daysInMonth = new Date(year, month, 0).getDate();
     const projectedTotal = isCurrentMonth ? Math.round((exp / Math.max(1, now.getDate())) * daysInMonth) : exp;
 
-    // Top 3 Spend Leaks for the selected month
-    const topLeaks = currentMonthTx
-        .map(t => ({ title: t.title, date: t.date, cat: t.category, amt: getPersonalExpensePortion(t) }))
-        .filter(x => x.amt > 0)
-        .sort((a, b) => b.amt - a.amt)
-        .slice(0, 3);
-
-    const leaksHtml = topLeaks.length
-        ? topLeaks.map((l, idx) => `<div class="list-card-row"><span><strong>#${idx + 1}</strong> ${escapeHtml(l.title)} • <span style="color:var(--text-3)">${escapeHtml(l.cat)} (${l.date})</span></span><strong class="expense-text">${formatCurrency(l.amt, true)}</strong></div>`).join("")
-        : "";
-
     repComparisonDetails.innerHTML = `
         <div class="list-card-row"><span>Outflow vs Last Month</span><strong>${diffText}</strong></div>
         <div class="list-card-row"><span>${isCurrentMonth ? 'Projected Month-End Spend' : 'Final Month Spend'}</span><strong>${formatCurrency(projectedTotal, true)}</strong></div>
-        ${leaksHtml}
+        <div class="list-card-row"><span>Passbook Entries Audited</span><strong>${currentMonthTx.length} entries</strong></div>
     `;
 }
 
@@ -1709,7 +1574,7 @@ function exportToCSV() {
     const ordered = [...transactions].sort((a, b) => (trailMap.get(a.id)?.chronoIndex ?? 0) - (trailMap.get(b.id)?.chronoIndex ?? 0));
 
     const headers = [
-        "Date", "Month", "Title", "Wallet", "To Wallet", "Category", "Type",
+        "Date", "Title", "Wallet", "To Wallet", "Category", "Type",
         "Amount (INR)", "Personal Share", "Owed Amount", "Settled",
         "Wallet Prev Bal", "Wallet After Bal", "Total Prev Bal", "Total After Bal", "Note"
     ];
@@ -1717,7 +1582,6 @@ function exportToCSV() {
         const tr = trailMap.get(tx.id);
         return [
             tx.date,
-            tx.date.slice(0, 7),
             `"${(tx.title || "").replace(/"/g, '""')}"`,
             tx.wallet || "UPI / Bank",
             tx.toWallet || "",
@@ -1748,29 +1612,21 @@ function exportToCSV() {
 function loadSampleTransactions() {
     const today = new Date();
     const fmt = (daysAgo) => new Date(today.getTime() - daysAgo * 86400000).toISOString().split("T")[0];
-    const lastMonthDate = new Date(today.getFullYear(), today.getMonth() - 1, 18).toISOString().split("T")[0];
 
     transactions = [
-        { id: generateId(), title: "From Parents (Oct)", amount: 3000, type: "income", wallet: "UPI / Bank", category: "Salary", date: lastMonthDate, note: "Monthly allowance", createdAt: Date.now() - 900000 },
-        { id: generateId(), title: "PG Rent Paid (Oct)", amount: 2500, type: "expense", wallet: "UPI / Bank", category: "Bills", date: lastMonthDate, note: "October rent", createdAt: Date.now() - 850000 },
-        { id: generateId(), title: "From Parents", amount: 3000, type: "income", wallet: "UPI / Bank", category: "Salary", date: fmt(3), note: "Monthly pocket money", createdAt: Date.now() - 700000 },
-        { id: generateId(), title: "PG Rent Paid", amount: 2500, type: "expense", wallet: "UPI / Bank", category: "Bills", date: fmt(2), note: "Monthly rent", createdAt: Date.now() - 600000 },
-        { id: generateId(), title: "Friend Spot (Rahul)", amount: 100, type: "lent", myShare: 0, settled: false, wallet: "UPI / Bank", category: "Recoverable", date: fmt(1), note: "Rahul owes ₹100", createdAt: Date.now() - 400000 },
-        { id: generateId(), title: "Canteen Chai & Samosa", amount: 45, type: "expense", wallet: "UPI / Bank", category: "Food", date: fmt(0), note: "Evening break", createdAt: Date.now() - 100000 }
+        { id: generateId(), title: "Freelance UI Milestone", amount: 18500, type: "income", wallet: "UPI / Bank", category: "Salary", date: fmt(6), note: "Client milestone", createdAt: Date.now() - 700000 },
+        { id: generateId(), title: "ATM Cash Withdrawal", amount: 2500, type: "transfer", wallet: "UPI / Bank", toWallet: "Cash", category: "Transfer", date: fmt(5), note: "Pocket cash", createdAt: Date.now() - 600000 },
+        { id: generateId(), title: "Move to Savings", amount: 5000, type: "transfer", wallet: "UPI / Bank", toWallet: "Savings", category: "Transfer", date: fmt(4), note: "Emergency fund", createdAt: Date.now() - 500000 },
+        { id: generateId(), title: "Group Dinner Split (Rahul)", amount: 1200, type: "lent", myShare: 400, settled: false, wallet: "UPI / Bank", category: "Food", date: fmt(2), note: "Rahul owes ₹800", createdAt: Date.now() - 400000 },
+        { id: generateId(), title: "Auto & Metro Card", amount: 320, type: "expense", wallet: "Cash", category: "Travel", date: fmt(1), note: "College commute", createdAt: Date.now() - 300000 },
+        { id: generateId(), title: "Cold Coffee & Snacks", amount: 180, type: "expense", wallet: "Cash", category: "Food", date: fmt(0), note: "Canteen", createdAt: Date.now() - 100000 }
     ];
 
     recurringBills = [
-        { id: "rec_pg", title: "PG Rent", amount: 2500, dueDay: 5, category: "Bills", wallet: "UPI / Bank", paidMonths: [] }
+        { id: "rec_pg", title: "PG Rent", amount: 6500, dueDay: 5, category: "Bills", wallet: "UPI / Bank", paidMonths: [] },
+        { id: "rec_wifi", title: "Wi-Fi Broadband", amount: 599, dueDay: 12, category: "Bills", wallet: "UPI / Bank", paidMonths: [] },
+        { id: "rec_sub", title: "Spotify / YT Student", amount: 119, dueDay: 18, category: "Subscriptions", wallet: "UPI / Bank", paidMonths: [] }
     ];
-
-    budgets = {
-        Food: 250,
-        Travel: 150,
-        Shopping: 0,
-        Bills: 2500,
-        Subscriptions: 0,
-        General: 100
-    };
 
     saveData();
     refreshUI();

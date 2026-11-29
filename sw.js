@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spendy-cache-v7';
+const CACHE_NAME = 'spendy-cache-v6';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

@@ -1,7 +1,7 @@
 {
   "name": "Spendy - Personal Passbook",
   "short_name": "Spendy",
-  "description": "Dark Obsidian Bento personal passbook with Prev-to-After running balance trail, split/lent tracking, monthly charts, and Safe-to-Spend allowance.",
+  "description": "Personal passbook with Prev-to-After running balance trail, split/lent tracking, recurring bills, and Safe-to-Spend allowance.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0D11",

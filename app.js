@@ -28,6 +28,7 @@ const CATEGORY_ICONS = {
     Shopping: '🛍️',
     Bills: '⚡',
     Subscriptions: '📺',
+    Recoverable: '🤝',
     Salary: '💰',
     Investment: '📈',
     Transfer: '⇄',
@@ -47,7 +48,13 @@ const QUICK_MERCHANT_PRESETS = {
     income: [
         { label: "Freelance 💼", title: "Freelance Payout", cat: "Salary" },
         { label: "Allowance 💰", title: "Monthly Allowance", cat: "Salary" },
-        { label: "Refund ↩️", title: "UPI Refund", cat: "General" }
+        { label: "Cashback ↩️", title: "UPI Cashback", cat: "General" }
+    ],
+    lent: [
+        { label: "Group Dinner 🍕", title: "Group Dinner Split", cat: "Food" },
+        { label: "UPI Spot 🤝", title: "Sent to Friend", cat: "Recoverable" },
+        { label: "Cab Split 🚕", title: "Cab Split", cat: "Travel" },
+        { label: "Tickets 🎟️", title: "Movie / Event Tickets", cat: "Shopping" }
     ],
     transfer: [
         { label: "ATM Cash 💵", title: "ATM Cash Withdrawal", from: "UPI / Bank", to: "Cash" },
@@ -80,6 +87,10 @@ const transactionDate = document.getElementById("transactionDate");
 const transactionNote = document.getElementById("transactionNote");
 const smartMerchantChips = document.getElementById("smartMerchantChips");
 
+const splitShareBox = document.getElementById("splitShareBox");
+const myShareAmount = document.getElementById("myShareAmount");
+const splitShareSummary = document.getElementById("splitShareSummary");
+
 const impactPill = document.getElementById("impactPill");
 const previewWalletLabel = document.getElementById("previewWalletLabel");
 const previewBeforeBal = document.getElementById("previewBeforeBal");
@@ -94,16 +105,19 @@ const balWhole = document.getElementById("balWhole");
 const balPaise = document.getElementById("balPaise");
 const totalBalanceDisplay = document.getElementById("totalBalanceDisplay");
 const safeFloorText = document.getElementById("safeFloorText");
+const owedSummaryChip = document.getElementById("owedSummaryChip");
+const owedChipAmount = document.getElementById("owedChipAmount");
 
 const safeSpendFooter = document.getElementById("safeSpendFooter");
 const safeDailyAllowance = document.getElementById("safeDailyAllowance");
 const safeDaysPill = document.getElementById("safeDaysPill");
 const safeSpendBarFill = document.getElementById("safeSpendBarFill");
 
-const dueBillStrip = document.getElementById("dueBillStrip");
-const dueBillTitle = document.getElementById("dueBillTitle");
-const dueBillMeta = document.getElementById("dueBillMeta");
-const dueBillPayBtn = document.getElementById("dueBillPayBtn");
+const actionStrip = document.getElementById("actionStrip");
+const actionStripDot = document.getElementById("actionStripDot");
+const actionStripTitle = document.getElementById("actionStripTitle");
+const actionStripMeta = document.getElementById("actionStripMeta");
+const actionStripBtn = document.getElementById("actionStripBtn");
 const dueBillsNavBadge = document.getElementById("dueBillsNavBadge");
 
 const transactionList = document.getElementById("transactionList");
@@ -120,16 +134,18 @@ const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 
 const totalIncome = document.getElementById("totalIncome");
 const totalExpense = document.getElementById("totalExpense");
-const txCountBadge = document.getElementById("txCountBadge");
+const analyticsOwedTotal = document.getElementById("analyticsOwedTotal");
 const analyticsSavingsRate = document.getElementById("analyticsSavingsRate");
 
-// Recurring Bills
+// Bills & Splits Tab
+const totalOwedHeader = document.getElementById("totalOwedHeader");
+const owedCountTag = document.getElementById("owedCountTag");
+const pendingSplitsContainer = document.getElementById("pendingSplitsContainer");
 const recurringForm = document.getElementById("recurringForm");
 const recurringListContainer = document.getElementById("recurringListContainer");
 const recurringTotalMonthly = document.getElementById("recurringTotalMonthly");
-const recMonthLabel = document.getElementById("recMonthLabel");
 
-// Reconcile Modal
+// Reconcile & Backup Modals
 const reconcileModal = document.getElementById("reconcileModal");
 const reconcileForm = document.getElementById("reconcileForm");
 const recSyncWallet = document.getElementById("recSyncWallet");
@@ -137,6 +153,7 @@ const recRecordedBal = document.getElementById("recRecordedBal");
 const recActualBal = document.getElementById("recActualBal");
 const recDiffPreview = document.getElementById("recDiffPreview");
 const minSafeFloorInput = document.getElementById("minSafeFloorInput");
+const backupModal = document.getElementById("backupModal");
 
 // Budgets & Reports
 const budgetForm = document.getElementById("budgetForm");
@@ -159,7 +176,6 @@ const toast = document.getElementById("toast");
 const toastMsg = document.getElementById("toastMsg");
 const toastUndoBtn = document.getElementById("toastUndoBtn");
 
-// Navigation
 const navButtons = document.querySelectorAll(".nav-item, .dock-btn");
 const tabViews = document.querySelectorAll(".tab-view");
 
@@ -206,10 +222,11 @@ function escapeHtml(str) {
     })[m]);
 }
 
-// Storage & Seamless Migration from v2/v3/v4
+// Storage & Migration
 function loadData() {
     try {
-        const rawTx = localStorage.getItem("spendy_transactions_v5")
+        const rawTx = localStorage.getItem("spendy_transactions_v6")
+            || localStorage.getItem("spendy_transactions_v5")
             || localStorage.getItem("spendy_transactions_v4")
             || localStorage.getItem("spendy_transactions_v3")
             || localStorage.getItem("spendy_transactions_v2");
@@ -219,20 +236,25 @@ function loadData() {
             wallet: t.wallet || "UPI / Bank"
         }));
 
-        const rawBudgets = localStorage.getItem("spendy_budgets_v5")
+        const rawBudgets = localStorage.getItem("spendy_budgets_v6")
+            || localStorage.getItem("spendy_budgets_v5")
             || localStorage.getItem("spendy_budgets_v4")
             || localStorage.getItem("spendy_budgets_v3")
             || localStorage.getItem("spendy_budgets_v2");
         if (rawBudgets) budgets = JSON.parse(rawBudgets);
 
-        const rawRec = localStorage.getItem("spendy_recurring_v5") || localStorage.getItem("spendy_recurring_v4");
+        const rawRec = localStorage.getItem("spendy_recurring_v6")
+            || localStorage.getItem("spendy_recurring_v5")
+            || localStorage.getItem("spendy_recurring_v4");
         recurringBills = rawRec ? JSON.parse(rawRec) : [
             { id: "rec_pg", title: "PG Rent", amount: 6500, dueDay: 5, category: "Bills", wallet: "UPI / Bank", paidMonths: [] },
             { id: "rec_wifi", title: "Wi-Fi Broadband", amount: 599, dueDay: 12, category: "Bills", wallet: "UPI / Bank", paidMonths: [] },
             { id: "rec_sub", title: "Spotify / YT Student", amount: 119, dueDay: 18, category: "Subscriptions", wallet: "UPI / Bank", paidMonths: [] }
         ];
 
-        const storedFloor = localStorage.getItem("spendy_safe_floor_v5") ?? localStorage.getItem("spendy_safe_floor_v4");
+        const storedFloor = localStorage.getItem("spendy_safe_floor_v6")
+            ?? localStorage.getItem("spendy_safe_floor_v5")
+            ?? localStorage.getItem("spendy_safe_floor_v4");
         if (storedFloor !== null) minSafeBalance = Number(storedFloor) || 0;
     } catch (err) {
         console.error("Load failed", err);
@@ -241,13 +263,18 @@ function loadData() {
 }
 
 function saveData() {
-    localStorage.setItem("spendy_transactions_v5", JSON.stringify(transactions));
-    localStorage.setItem("spendy_budgets_v5", JSON.stringify(budgets));
-    localStorage.setItem("spendy_recurring_v5", JSON.stringify(recurringBills));
-    localStorage.setItem("spendy_safe_floor_v5", String(minSafeBalance));
+    localStorage.setItem("spendy_transactions_v6", JSON.stringify(transactions));
+    localStorage.setItem("spendy_budgets_v6", JSON.stringify(budgets));
+    localStorage.setItem("spendy_recurring_v6", JSON.stringify(recurringBills));
+    localStorage.setItem("spendy_safe_floor_v6", String(minSafeBalance));
 }
 
-// Chronological Multi-Wallet Passbook Engine
+/**
+ * PASSBOOK & RECOVERABLE SPLIT ENGINE
+ * - `expense` & `lent` both reduce actual bank/cash balance immediately (so Prev -> After trail stays 100% true)
+ * - `settlement` increases actual bank/cash balance when a friend returns money
+ * - Personal Expense & Income analytics ignore `lent` portions and `settlement` returns so monthly budgets are never disturbed!
+ */
 function computePassbookState(txList) {
     const chronological = [...txList].sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -271,10 +298,10 @@ function computePassbookState(txList) {
         const prevTotal = totalRunning;
         const prevWallet = walletRunning[srcWallet];
 
-        if (tx.type === "income") {
+        if (tx.type === "income" || tx.type === "settlement") {
             totalRunning += amt;
             walletRunning[srcWallet] += amt;
-        } else if (tx.type === "expense") {
+        } else if (tx.type === "expense" || tx.type === "lent") {
             totalRunning -= amt;
             walletRunning[srcWallet] -= amt;
         } else if (tx.type === "transfer") {
@@ -300,6 +327,21 @@ function computePassbookState(txList) {
     };
 }
 
+// Helper: Get true personal expense portion of a transaction (0 if fully lent, or `myShare` if split)
+function getPersonalExpensePortion(tx) {
+    if (tx.type === "expense") return Number(tx.amount) || 0;
+    if (tx.type === "lent") return Number(tx.myShare) || 0;
+    return 0;
+}
+
+// Helper: Get recoverable lent portion of a transaction
+function getRecoverablePortion(tx) {
+    if (tx.type !== "lent") return 0;
+    const total = Number(tx.amount) || 0;
+    const myShare = Number(tx.myShare) || 0;
+    return Math.max(0, total - myShare);
+}
+
 // Init
 function initApp() {
     loadData();
@@ -309,7 +351,9 @@ function initApp() {
 
     setupNavigation();
     setupComposer();
+    setupSmsParser();
     setupReconcileModal();
+    setupBackupModal();
     setupEventListeners();
     refreshUI();
     registerPWA();
@@ -321,13 +365,66 @@ function switchTab(target) {
 
     if (target === "analytics") renderCharts();
     if (target === "budgets") renderBudgets();
-    if (target === "recurring") renderRecurringSection();
+    if (target === "recurring") renderBillsAndSplitsTab();
     if (target === "reports") renderMonthlyReport(reportMonthSelector.value);
 }
 
 function setupNavigation() {
     navButtons.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-    document.getElementById("dueBillAllBtn")?.addEventListener("click", () => switchTab("recurring"));
+    owedSummaryChip?.addEventListener("click", () => switchTab("recurring"));
+    document.getElementById("actionStripAllBtn")?.addEventListener("click", () => switchTab("recurring"));
+}
+
+// Smart Bank SMS Auto-Parser
+function setupSmsParser() {
+    const toggleBtn = document.getElementById("toggleSmsParserBtn");
+    const box = document.getElementById("smsParserBox");
+    const rawInput = document.getElementById("smsRawInput");
+    const applyBtn = document.getElementById("parseSmsApplyBtn");
+
+    toggleBtn?.addEventListener("click", () => {
+        const opening = box.classList.contains("hidden");
+        box.classList.toggle("hidden", !opening);
+        toggleBtn.classList.toggle("active", opening);
+        if (opening) rawInput.focus();
+    });
+
+    applyBtn?.addEventListener("click", () => {
+        const text = rawInput.value.trim();
+        if (!text) return;
+
+        // Extract Amount (Rs. 240.00 / INR 1,250 / ₹500)
+        const amtMatch = text.match(/(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+        if (amtMatch) {
+            const cleanNum = parseFloat(amtMatch[1].replace(/,/g, ""));
+            if (!isNaN(cleanNum)) transactionAmount.value = cleanNum;
+        }
+
+        // Detect Credit vs Debit
+        const isCredit = /(?:credited|received|deposited|refund|cr)/i.test(text);
+        setFlowType(isCredit ? "income" : "expense");
+
+        // Extract Merchant ("to Zomato", "at Swiggy", "from Rahul", "VPA xyz@okicici")
+        const merchantMatch = text.match(/(?:to|at|from|info[:\s]+)\s*([A-Za-z0-9 &._-]{2,26})(?=\s+(?:on|via|ref|upi|avl|bal|$))/i);
+        if (merchantMatch && merchantMatch[1]) {
+            const mName = merchantMatch[1].trim();
+            transactionTitle.value = mName.charAt(0).toUpperCase() + mName.slice(1);
+        }
+
+        // Smart Category Guess
+        const lower = text.toLowerCase();
+        if (/zomato|swiggy|cafe|food|restaurant|tea|coffee/.test(lower)) transactionCategory.value = "Food";
+        else if (/uber|ola|rapido|metro|irctc|fuel|petrol/.test(lower)) transactionCategory.value = "Travel";
+        else if (/amazon|flipkart|myntra|blinkit|zepto|mart/.test(lower)) transactionCategory.value = "Shopping";
+        else if (/airtel|jio|electricity|wifi|broadband|bill/.test(lower)) transactionCategory.value = "Bills";
+
+        transactionWallet.value = "UPI / Bank";
+        updateLiveBalancePreview();
+        box.classList.add("hidden");
+        toggleBtn.classList.remove("active");
+        rawInput.value = "";
+        showToast("Extracted details from SMS");
+    });
 }
 
 // Bottom Sheet Composer & Smart Chips
@@ -377,24 +474,36 @@ function setFlowType(type) {
     flowTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.flow === type));
 
     const isTransfer = type === "transfer";
+    const isLent = type === "lent";
+
     transactionToWallet.classList.toggle("hidden", !isTransfer);
     transactionCategory.classList.toggle("hidden", isTransfer);
+    splitShareBox.classList.toggle("hidden", !isLent);
 
     if (!editTransactionId.value) {
-        addTransactionBtn.textContent = type === "income"
-            ? "Save Income"
-            : (isTransfer ? "Log Transfer" : "Save Expense");
+        if (type === "income") addTransactionBtn.textContent = "Save Income";
+        else if (isLent) addTransactionBtn.textContent = "Log Lent / Split";
+        else if (isTransfer) addTransactionBtn.textContent = "Log Transfer";
+        else addTransactionBtn.textContent = "Save Expense";
     }
 
     if (isTransfer && transactionToWallet.value === transactionWallet.value) {
         transactionToWallet.value = transactionWallet.value === "Cash" ? "UPI / Bank" : "Cash";
     } else if (!isTransfer && !editTransactionId.value) {
         if (type === "income" && transactionCategory.value === "Food") transactionCategory.value = "Salary";
-        if (type === "expense" && transactionCategory.value === "Salary") transactionCategory.value = "Food";
+        if ((type === "expense" || isLent) && transactionCategory.value === "Salary") transactionCategory.value = "Food";
     }
 
+    updateSplitShareSummary();
     renderSmartChips(type);
     updateLiveBalancePreview();
+}
+
+function updateSplitShareSummary() {
+    const total = Number(transactionAmount.value) || 0;
+    const share = Math.min(total, Math.max(0, Number(myShareAmount.value) || 0));
+    const owed = Math.max(0, total - share);
+    splitShareSummary.textContent = `Owed to you: ${formatCurrency(owed)} • Hits your budget: ${formatCurrency(share)}`;
 }
 
 function updateLiveBalancePreview() {
@@ -406,7 +515,7 @@ function updateLiveBalancePreview() {
     const beforeVal = walletBalances[srcWallet] || 0;
     const enteredAmt = Number(transactionAmount.value) || 0;
     const type = transactionType.value;
-    const afterVal = type === "income" ? beforeVal + enteredAmt : beforeVal - enteredAmt;
+    const afterVal = (type === "income" || type === "settlement") ? beforeVal + enteredAmt : beforeVal - enteredAmt;
 
     previewWalletLabel.textContent = `${srcWallet}:`;
     previewBeforeBal.textContent = formatCurrency(beforeVal, true);
@@ -415,6 +524,8 @@ function updateLiveBalancePreview() {
     impactPill.classList.remove("negative", "warn");
     if (afterVal < 0) impactPill.classList.add("negative");
     else if (afterVal < minSafeBalance && type !== "income") impactPill.classList.add("warn");
+
+    if (type === "lent") updateSplitShareSummary();
 }
 
 function setupComposer() {
@@ -430,6 +541,7 @@ function setupComposer() {
 
     flowTabs.forEach(tab => tab.addEventListener("click", () => setFlowType(tab.dataset.flow)));
     transactionAmount.addEventListener("input", updateLiveBalancePreview);
+    myShareAmount.addEventListener("input", updateSplitShareSummary);
     transactionWallet.addEventListener("change", updateLiveBalancePreview);
 }
 
@@ -510,6 +622,68 @@ function setupReconcileModal() {
     });
 }
 
+// Backup & Export Modal (CSV + Full JSON Backup/Restore)
+function setupBackupModal() {
+    document.getElementById("openBackupDesktop")?.addEventListener("click", () => backupModal.classList.remove("hidden"));
+    document.getElementById("mobileBackupBtn")?.addEventListener("click", () => backupModal.classList.remove("hidden"));
+    document.getElementById("closeBackupBtn")?.addEventListener("click", () => backupModal.classList.add("hidden"));
+    backupModal.addEventListener("click", (e) => {
+        if (e.target === backupModal) backupModal.classList.add("hidden");
+    });
+
+    document.getElementById("exportCsvBtn")?.addEventListener("click", () => {
+        backupModal.classList.add("hidden");
+        exportToCSV();
+    });
+
+    document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
+        const payload = {
+            version: "spendy-v6",
+            exportedAt: new Date().toISOString(),
+            transactions,
+            budgets,
+            recurringBills,
+            minSafeBalance
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `spendy-backup-${new Date().toISOString().split("T")[0]}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        backupModal.classList.add("hidden");
+        showToast("Full JSON backup downloaded");
+    });
+
+    document.getElementById("importJsonInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                if (Array.isArray(parsed.transactions)) {
+                    transactions = parsed.transactions;
+                    if (parsed.budgets) budgets = parsed.budgets;
+                    if (parsed.recurringBills) recurringBills = parsed.recurringBills;
+                    if (typeof parsed.minSafeBalance === "number") minSafeBalance = parsed.minSafeBalance;
+                    saveData();
+                    refreshUI();
+                    backupModal.classList.add("hidden");
+                    showToast(`Restored ${transactions.length} passbook entries`);
+                } else {
+                    showToast("Invalid Spendy backup file");
+                }
+            } catch {
+                showToast("Could not read backup file");
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+    });
+}
+
 function setupEventListeners() {
     transactionForm.addEventListener("submit", handleTransactionSubmit);
 
@@ -518,7 +692,6 @@ function setupEventListeners() {
         refreshUI();
     });
 
-    // Collapsible Search & Filter Toggles
     toggleSearchBtn.addEventListener("click", () => {
         const opening = searchBarDrawer.classList.contains("hidden");
         searchBarDrawer.classList.toggle("hidden", !opening);
@@ -640,8 +813,6 @@ function setupEventListeners() {
     });
 
     reportMonthSelector.addEventListener("change", (e) => renderMonthlyReport(e.target.value));
-    document.getElementById("exportCsvBtn")?.addEventListener("click", exportToCSV);
-    document.getElementById("mobileExportBtn")?.addEventListener("click", exportToCSV);
     document.getElementById("loadDemoBtn")?.addEventListener("click", loadSampleTransactions);
 }
 
@@ -653,6 +824,7 @@ function handleTransactionSubmit(e) {
 
     const type = transactionType.value;
     const isTransfer = type === "transfer";
+    const isLent = type === "lent";
     let title = transactionTitle.value.trim();
     const amountVal = Number(transactionAmount.value);
     const wallet = transactionWallet.value;
@@ -662,8 +834,10 @@ function handleTransactionSubmit(e) {
     const note = transactionNote.value.trim();
     const isEdit = Boolean(editTransactionId.value);
 
+    const shareVal = isLent ? Math.min(amountVal, Math.max(0, Number(myShareAmount.value) || 0)) : 0;
+
     if (!title) {
-        title = isTransfer ? `${wallet} → ${toWallet}` : category;
+        title = isTransfer ? `${wallet} → ${toWallet}` : (isLent ? "Lent / Split" : category);
     }
 
     let hasError = false;
@@ -692,6 +866,7 @@ function handleTransactionSubmit(e) {
                 type,
                 wallet,
                 toWallet: isTransfer ? toWallet : null,
+                myShare: isLent ? shareVal : 0,
                 category,
                 date,
                 note
@@ -706,12 +881,14 @@ function handleTransactionSubmit(e) {
             type,
             wallet,
             toWallet: isTransfer ? toWallet : null,
+            myShare: isLent ? shareVal : 0,
+            settled: false,
             category,
             date,
             note,
             createdAt: Date.now()
         });
-        showToast("Saved to passbook");
+        showToast(isLent ? "Logged to Owed & Passbook" : "Saved to passbook");
     }
 
     saveData();
@@ -728,10 +905,11 @@ function startEdit(id) {
     transactionAmount.value = item.amount;
     transactionWallet.value = item.wallet || "UPI / Bank";
     if (item.toWallet) transactionToWallet.value = item.toWallet;
+    if (item.myShare) myShareAmount.value = item.myShare;
     transactionCategory.value = item.category;
     transactionDate.value = item.date;
     transactionNote.value = item.note || "";
-    setFlowType(item.type);
+    setFlowType(item.type === "settlement" ? "income" : item.type);
 
     formHeading.textContent = "Edit Entry";
     addTransactionBtn.textContent = "Update Entry";
@@ -743,6 +921,7 @@ function startEdit(id) {
 function resetTransactionForm() {
     editTransactionId.value = "";
     transactionForm.reset();
+    myShareAmount.value = "";
     setFlowType("expense");
     formHeading.textContent = "New Entry";
     cancelEditBtn.classList.add("hidden");
@@ -752,21 +931,47 @@ function resetTransactionForm() {
     transactionDate.value = new Date().toISOString().split("T")[0];
 }
 
+// 1-Tap Settle Lent / Split Money
+function settleLentTransaction(txId) {
+    const lentTx = transactions.find(t => t.id === txId);
+    if (!lentTx || lentTx.settled) return;
+
+    const owedAmt = getRecoverablePortion(lentTx);
+    if (owedAmt <= 0) return;
+
+    lentTx.settled = true;
+    lentTx.settledDate = new Date().toISOString().split("T")[0];
+
+    transactions.push({
+        id: generateId(),
+        title: `Returned: ${lentTx.title}`,
+        amount: owedAmt,
+        type: "settlement",
+        wallet: lentTx.wallet || "UPI / Bank",
+        category: "Recoverable",
+        date: lentTx.settledDate,
+        note: `Settled from ${lentTx.date}`,
+        createdAt: Date.now()
+    });
+
+    saveData();
+    refreshUI();
+    showToast(`Settled ${formatCurrency(owedAmt, true)} back to ${lentTx.wallet || "UPI / Bank"}`);
+}
+
 function refreshUI() {
     updateHeroAndSafeAllowance();
-    renderDueBillStrip();
+    renderActionStrip();
     renderTransactions();
-    renderRecurringSection();
+    renderBillsAndSplitsTab();
     renderBudgets();
     renderCharts();
     renderMonthlyReport(reportMonthSelector.value);
 }
 
-// Split Rupee Whole + Paise Hero Display + Safe-to-Spend Progress Bar
 function updateHeroAndSafeAllowance() {
     const { totalBalance: netTotal, walletBalances } = computePassbookState(transactions);
 
-    // Update account selector labels with live balances
     walletFilterSelect.options[0].text = `All Accounts (${formatCurrency(netTotal, true)})`;
     walletFilterSelect.options[1].text = `UPI / Bank (${formatCurrency(walletBalances["UPI / Bank"] || 0, true)})`;
     walletFilterSelect.options[2].text = `Cash (${formatCurrency(walletBalances["Cash"] || 0, true)})`;
@@ -775,7 +980,7 @@ function updateHeroAndSafeAllowance() {
     const displayedBalance = activeWalletFilter === "all" ? netTotal : (walletBalances[activeWalletFilter] || 0);
     const absVal = Math.abs(displayedBalance);
     const wholePart = Math.floor(absVal).toLocaleString("en-IN");
-    const paisePart = (absVal % 1).toFixed(2).substring(1); // ".00"
+    const paisePart = (absVal % 1).toFixed(2).substring(1);
 
     balWhole.textContent = `${displayedBalance < 0 ? "−" : ""}₹${wholePart}`;
     balPaise.textContent = paisePart;
@@ -783,12 +988,23 @@ function updateHeroAndSafeAllowance() {
 
     safeFloorText.textContent = formatCurrency(minSafeBalance, true);
 
-    // Analytics KPIs
+    // Unsettled Owed to Me total
+    const unsettledList = transactions.filter(t => t.type === "lent" && !t.settled && getRecoverablePortion(t) > 0);
+    const totalOwed = unsettledList.reduce((sum, t) => sum + getRecoverablePortion(t), 0);
+
+    if (totalOwed > 0) {
+        owedSummaryChip.classList.remove("hidden");
+        owedChipAmount.textContent = formatCurrency(totalOwed, true);
+    } else {
+        owedSummaryChip.classList.add("hidden");
+    }
+
+    // Personal Analytics KPIs (Strictly excludes lent money & settlements!)
     const inc = transactions.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
-    const exp = transactions.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0);
+    const exp = transactions.reduce((s, t) => s + getPersonalExpensePortion(t), 0);
     totalIncome.textContent = formatCurrency(inc);
     totalExpense.textContent = formatCurrency(exp);
-    txCountBadge.textContent = transactions.length;
+    analyticsOwedTotal.textContent = formatCurrency(totalOwed);
     const rate = inc > 0 ? Math.max(0, Math.round(((inc - exp) / inc) * 100)) : 0;
     analyticsSavingsRate.textContent = `${rate}%`;
 
@@ -803,9 +1019,12 @@ function updateHeroAndSafeAllowance() {
     const totalBudgetCap = Object.values(budgets).reduce((s, v) => s + Number(v), 0);
     const catSpend = {};
     transactions
-        .filter(t => t.type === "expense" && t.date.startsWith(monthPrefix))
+        .filter(t => t.date.startsWith(monthPrefix))
         .forEach(t => {
-            catSpend[t.category] = (catSpend[t.category] || 0) + Number(t.amount);
+            const pExp = getPersonalExpensePortion(t);
+            if (pExp > 0) {
+                catSpend[t.category] = (catSpend[t.category] || 0) + pExp;
+            }
         });
 
     const budgetedSpent = Object.keys(budgets).reduce((sum, c) => sum + (catSpend[c] || 0), 0);
@@ -830,8 +1049,8 @@ function updateHeroAndSafeAllowance() {
     }
 }
 
-// Single Compact 1-Tap Due Bill Strip
-let activeStripBillId = null;
+// Compact Action Strip on Home (Prioritizes Unsettled Lent Splits or Upcoming Monthly Bills)
+let stripActionHandler = null;
 function markRecurringPaid(recId) {
     const bill = recurringBills.find(r => r.id === recId);
     if (!bill) return;
@@ -858,37 +1077,88 @@ function markRecurringPaid(recId) {
     showToast(`Paid ${bill.title} (${formatCurrency(bill.amount, true)})`);
 }
 
-function renderDueBillStrip() {
+function renderActionStrip() {
     const monthPrefix = getCurrentMonthPrefix();
-    const unpaid = recurringBills
+    const unpaidBills = recurringBills
         .filter(b => !(b.paidMonths || []).includes(monthPrefix))
         .sort((a, b) => a.dueDay - b.dueDay);
+    const unsettledSplits = transactions
+        .filter(t => t.type === "lent" && !t.settled && getRecoverablePortion(t) > 0);
 
-    if (unpaid.length > 0) {
-        dueBillsNavBadge.textContent = unpaid.length;
+    const totalBadgeCount = unpaidBills.length + unsettledSplits.length;
+    if (totalBadgeCount > 0) {
+        dueBillsNavBadge.textContent = totalBadgeCount;
         dueBillsNavBadge.classList.remove("hidden");
-
-        const nextBill = unpaid[0];
-        activeStripBillId = nextBill.id;
-        dueBillTitle.textContent = nextBill.title;
-        const extra = unpaid.length > 1 ? ` • +${unpaid.length - 1} more` : "";
-        dueBillMeta.textContent = `${formatCurrency(nextBill.amount, true)} • due ${nextBill.dueDay}th${extra}`;
-        dueBillStrip.classList.remove("hidden");
     } else {
         dueBillsNavBadge.classList.add("hidden");
-        dueBillStrip.classList.add("hidden");
-        activeStripBillId = null;
+    }
+
+    if (unsettledSplits.length > 0) {
+        const item = unsettledSplits[0];
+        const owed = getRecoverablePortion(item);
+        actionStripDot.className = "dbs-dot lent";
+        actionStripTitle.textContent = item.title;
+        const extra = unsettledSplits.length > 1 ? ` • +${unsettledSplits.length - 1} more` : "";
+        actionStripMeta.textContent = `Owed ${formatCurrency(owed, true)} • ${item.date}${extra}`;
+        actionStripBtn.textContent = "Settle";
+        actionStripBtn.className = "btn-pay-chip settle";
+        stripActionHandler = () => settleLentTransaction(item.id);
+        actionStrip.classList.remove("hidden");
+    } else if (unpaidBills.length > 0) {
+        const bill = unpaidBills[0];
+        actionStripDot.className = "dbs-dot";
+        actionStripTitle.textContent = bill.title;
+        const extra = unpaidBills.length > 1 ? ` • +${unpaidBills.length - 1} more` : "";
+        actionStripMeta.textContent = `${formatCurrency(bill.amount, true)} • due ${bill.dueDay}th${extra}`;
+        actionStripBtn.textContent = "1-tap Pay";
+        actionStripBtn.className = "btn-pay-chip";
+        stripActionHandler = () => markRecurringPaid(bill.id);
+        actionStrip.classList.remove("hidden");
+    } else {
+        actionStrip.classList.add("hidden");
+        stripActionHandler = null;
     }
 }
 
-dueBillPayBtn?.addEventListener("click", () => {
-    if (activeStripBillId) markRecurringPaid(activeStripBillId);
+actionStripBtn?.addEventListener("click", () => {
+    if (stripActionHandler) stripActionHandler();
 });
 
-function renderRecurringSection() {
+function renderBillsAndSplitsTab() {
+    // 1. Pending Splits / Lent Money
+    const unsettled = transactions.filter(t => t.type === "lent" && !t.settled && getRecoverablePortion(t) > 0);
+    const totalOwed = unsettled.reduce((s, t) => s + getRecoverablePortion(t), 0);
+    totalOwedHeader.textContent = formatCurrency(totalOwed, true);
+    owedCountTag.textContent = `${unsettled.length} pending`;
+
+    pendingSplitsContainer.innerHTML = "";
+    if (unsettled.length === 0) {
+        pendingSplitsContainer.innerHTML = `<div class="empty-state-clean" style="padding:18px 0;">All clear — no pending lent money to recover.</div>`;
+    } else {
+        unsettled.forEach(item => {
+            const owed = getRecoverablePortion(item);
+            const row = document.createElement("div");
+            row.className = "list-card-row";
+            row.innerHTML = `
+                <div class="rec-left">
+                    <div class="pb-avatar">🤝</div>
+                    <div>
+                        <div class="pb-title">${escapeHtml(item.title)}</div>
+                        <div class="pb-sub">Owed ${formatCurrency(owed)} • Sent ${item.date} (${item.wallet})</div>
+                    </div>
+                </div>
+                <div class="rec-right">
+                    <button type="button" class="btn-pay-chip settle settle-now">Settle</button>
+                </div>
+            `;
+            row.querySelector(".settle-now").addEventListener("click", () => settleLentTransaction(item.id));
+            pendingSplitsContainer.appendChild(row);
+        });
+    }
+
+    // 2. Recurring Monthly Bills
     const monthPrefix = getCurrentMonthPrefix();
-    recMonthLabel.textContent = new Date().toLocaleDateString("en-IN", { month: "short", year: "numeric" });
-    recurringTotalMonthly.textContent = formatCurrency(recurringBills.reduce((s, b) => s + Number(b.amount), 0), true);
+    recurringTotalMonthly.textContent = `Fixed ${formatCurrency(recurringBills.reduce((s, b) => s + Number(b.amount), 0), true)}/mo`;
 
     recurringListContainer.innerHTML = "";
     if (recurringBills.length === 0) {
@@ -930,7 +1200,7 @@ function renderRecurringSection() {
     });
 }
 
-// Quiet, Borderless Passbook List with Tap-to-Expand Edit/Delete
+// Render Passbook Feed
 function renderTransactions() {
     const query = searchTransactions.value.toLowerCase().trim();
     const cat = filterCategory.value;
@@ -969,7 +1239,6 @@ function renderTransactions() {
         return;
     }
 
-    // Daily closing balances
     const dailyClosingMap = new Map();
     [...transactions]
         .sort((a, b) => (trailMap.get(a.id)?.chronoIndex ?? 0) - (trailMap.get(b.id)?.chronoIndex ?? 0))
@@ -999,11 +1268,20 @@ function renderTransactions() {
         const prevBal = useWalletSpecific ? trail.prevWallet : trail.prevTotal;
         const afterBal = useWalletSpecific ? trail.afterWallet : trail.afterTotal;
 
-        const isBelowFloor = minSafeBalance > 0 && afterBal < minSafeBalance && item.type === "expense";
-        const icon = CATEGORY_ICONS[item.category] || '💸';
-        const sign = item.type === "income" ? "+" : (item.type === "expense" ? "−" : "");
+        const isBelowFloor = minSafeBalance > 0 && afterBal < minSafeBalance && (item.type === "expense" || item.type === "lent");
+        const icon = item.type === "lent" ? '🤝' : (CATEGORY_ICONS[item.category] || '💸');
+        const sign = (item.type === "income" || item.type === "settlement") ? "+" : ((item.type === "expense" || item.type === "lent") ? "−" : "");
+        const amtClass = item.type === "settlement" ? "income" : item.type;
         const walletSub = item.type === "transfer" ? `${item.wallet} → ${item.toWallet}` : (item.wallet || "UPI / Bank");
         const isExpanded = expandedTxId === item.id;
+
+        let statusBadge = "";
+        if (item.type === "lent") {
+            const owed = getRecoverablePortion(item);
+            statusBadge = item.settled
+                ? `<span class="lent-pill-mini settled">Settled</span>`
+                : `<span class="lent-pill-mini">Owed ${formatCurrency(owed, true)}</span>`;
+        }
 
         const el = document.createElement("div");
         el.className = "passbook-item";
@@ -1012,18 +1290,22 @@ function renderTransactions() {
                 <div class="pb-left">
                     <div class="pb-avatar">${icon}</div>
                     <div class="pb-text">
-                        <div class="pb-title">${escapeHtml(item.title)}</div>
+                        <div class="pb-title-line">
+                            <span class="pb-title">${escapeHtml(item.title)}</span>
+                            ${statusBadge}
+                        </div>
                         <div class="pb-sub">${escapeHtml(walletSub)} • ${escapeHtml(item.category)}</div>
                     </div>
                 </div>
                 <div class="pb-right">
-                    <div class="pb-amount ${item.type}">${sign}${formatCurrency(item.amount)}</div>
+                    <div class="pb-amount ${amtClass}">${sign}${formatCurrency(item.amount)}</div>
                     <div class="pb-trail ${isBelowFloor ? 'warn' : ''}">${formatCurrency(prevBal, true)} → ${formatCurrency(afterBal, true)}</div>
                 </div>
             </div>
             <div class="pb-expand-drawer ${isExpanded ? '' : 'hidden'}">
                 <span>${item.note ? escapeHtml(item.note) : item.date}</span>
                 <div class="pb-expand-actions">
+                    ${(item.type === "lent" && !item.settled) ? `<button type="button" class="pb-act-btn settle settle-act">Settle</button>` : ""}
                     <button type="button" class="pb-act-btn edit-act">Edit</button>
                     <button type="button" class="pb-act-btn danger del-act">Delete</button>
                 </div>
@@ -1033,6 +1315,11 @@ function renderTransactions() {
         el.querySelector(".pb-main-tap").addEventListener("click", () => {
             expandedTxId = expandedTxId === item.id ? null : item.id;
             renderTransactions();
+        });
+
+        el.querySelector(".settle-act")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            settleLentTransaction(item.id);
         });
 
         el.querySelector(".edit-act").addEventListener("click", (e) => {
@@ -1059,34 +1346,49 @@ function formatReadableDate(isoDate) {
     return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-// Budgets
+// Budgets with Mid-Month Burn-Rate Velocity Indicator
 function renderBudgets() {
     budgetBarsList.innerHTML = "";
+    const now = new Date();
     const monthPrefix = getCurrentMonthPrefix();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const monthElapsedPct = Math.round((now.getDate() / daysInMonth) * 100);
+
     const monthlySpend = {};
     transactions
-        .filter(t => t.type === "expense" && t.date.startsWith(monthPrefix))
+        .filter(t => t.date.startsWith(monthPrefix))
         .forEach(t => {
-            monthlySpend[t.category] = (monthlySpend[t.category] || 0) + Number(t.amount);
+            const pExp = getPersonalExpensePortion(t);
+            if (pExp > 0) {
+                monthlySpend[t.category] = (monthlySpend[t.category] || 0) + pExp;
+            }
         });
 
     Object.keys(budgets).forEach(cat => {
         const spent = monthlySpend[cat] || 0;
         const limit = budgets[cat];
         const pct = Math.min(100, Math.round((spent / limit) * 100));
+        const rawPct = Math.round((spent / limit) * 100);
         const rem = limit - spent;
         const barColor = rem < 0 ? 'var(--expense)' : 'var(--lime)';
+
+        let paceBadge = "";
+        if (rem < 0) {
+            paceBadge = `<span class="pace-badge over">Exceeded</span>`;
+        } else if (rawPct > monthElapsedPct + 15 && spent > 0) {
+            paceBadge = `<span class="pace-badge">Fast Burn</span>`;
+        }
 
         const tile = document.createElement("div");
         tile.className = "budget-tile";
         tile.innerHTML = `
             <div class="bt-top">
-                <span>${CATEGORY_ICONS[cat] || ''} ${cat}</span>
+                <span>${CATEGORY_ICONS[cat] || ''} ${cat} ${paceBadge}</span>
                 <span>${formatCurrency(spent, true)} / ${formatCurrency(limit, true)}</span>
             </div>
             <div class="ss-track"><div class="ss-fill" style="width:${pct}%;background:${barColor}"></div></div>
             <div class="bt-foot">
-                <span>${pct}% used</span>
+                <span>${rawPct}% used (Day ${now.getDate()}/${daysInMonth})</span>
                 <span>${rem < 0 ? `Over ${formatCurrency(Math.abs(rem), true)}` : `${formatCurrency(rem, true)} left`}</span>
             </div>
         `;
@@ -1094,13 +1396,16 @@ function renderBudgets() {
     });
 }
 
-// Charts
+// Charts (Personal Expenses Only — Never Skewed by Lent Money)
 function renderCharts() {
     if (typeof Chart === 'undefined') return;
 
     const categoryTotals = {};
-    transactions.filter(t => t.type === "expense").forEach(t => {
-        categoryTotals[t.category] = (categoryTotals[t.category] || 0) + Number(t.amount);
+    transactions.forEach(t => {
+        const pExp = getPersonalExpensePortion(t);
+        if (pExp > 0) {
+            categoryTotals[t.category] = (categoryTotals[t.category] || 0) + pExp;
+        }
     });
 
     if (categoryDonutChart) categoryDonutChart.destroy();
@@ -1132,7 +1437,7 @@ function renderCharts() {
         const m = t.date.slice(0, 7);
         if (!monthMap[m]) monthMap[m] = { income: 0, expense: 0 };
         if (t.type === "income") monthMap[m].income += Number(t.amount);
-        if (t.type === "expense") monthMap[m].expense += Number(t.amount);
+        monthMap[m].expense += getPersonalExpensePortion(t);
     });
     const sortedMonths = Object.keys(monthMap).sort().slice(-6);
 
@@ -1145,7 +1450,7 @@ function renderCharts() {
                 labels: sortedMonths.length ? sortedMonths : ['Current'],
                 datasets: [
                     { label: 'Income', data: sortedMonths.map(m => monthMap[m].income), backgroundColor: '#34D399', borderRadius: 6 },
-                    { label: 'Expense', data: sortedMonths.map(m => monthMap[m].expense), backgroundColor: '#F87171', borderRadius: 6 }
+                    { label: 'Personal Expense', data: sortedMonths.map(m => monthMap[m].expense), backgroundColor: '#F87171', borderRadius: 6 }
                 ]
             },
             options: {
@@ -1162,10 +1467,12 @@ function renderCharts() {
 
     const timelineTotals = {};
     transactions
-        .filter(t => t.type === "expense")
         .sort((a, b) => a.date.localeCompare(b.date))
         .forEach(t => {
-            timelineTotals[t.date] = (timelineTotals[t.date] || 0) + Number(t.amount);
+            const pExp = getPersonalExpensePortion(t);
+            if (pExp > 0) {
+                timelineTotals[t.date] = (timelineTotals[t.date] || 0) + pExp;
+            }
         });
     const trendLabels = Object.keys(timelineTotals).slice(-14);
 
@@ -1177,7 +1484,7 @@ function renderCharts() {
             data: {
                 labels: trendLabels.length ? trendLabels : ['Today'],
                 datasets: [{
-                    label: 'Daily Spend (₹)',
+                    label: 'Daily Personal Spend (₹)',
                     data: trendLabels.length ? trendLabels.map(d => timelineTotals[d]) : [0],
                     borderColor: '#CCFF33',
                     backgroundColor: 'rgba(204, 255, 51, 0.1)',
@@ -1198,12 +1505,12 @@ function renderCharts() {
     }
 }
 
-// Monthly Audit
+// Monthly Audit with Projected Month-End Spend
 function renderMonthlyReport(selectedMonth) {
     if (!selectedMonth) return;
     const currentMonthTx = transactions.filter(t => t.date.startsWith(selectedMonth));
     const inc = currentMonthTx.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
-    const exp = currentMonthTx.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0);
+    const exp = currentMonthTx.reduce((s, t) => s + getPersonalExpensePortion(t), 0);
     const net = inc - exp;
 
     repIncome.textContent = formatCurrency(inc, true);
@@ -1212,8 +1519,11 @@ function renderMonthlyReport(selectedMonth) {
     repNet.style.color = net < 0 ? 'var(--expense)' : 'var(--income)';
 
     const catMap = {};
-    currentMonthTx.filter(t => t.type === "expense").forEach(t => {
-        catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount);
+    currentMonthTx.forEach(t => {
+        const pExp = getPersonalExpensePortion(t);
+        if (pExp > 0) {
+            catMap[t.category] = (catMap[t.category] || 0) + pExp;
+        }
     });
 
     let topCat = "—";
@@ -1230,8 +1540,8 @@ function renderMonthlyReport(selectedMonth) {
     const prevDate = new Date(year, month - 2, 1);
     const prevMonthStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
     const prevExp = transactions
-        .filter(t => t.type === "expense" && t.date.startsWith(prevMonthStr))
-        .reduce((s, t) => s + Number(t.amount), 0);
+        .filter(t => t.date.startsWith(prevMonthStr))
+        .reduce((s, t) => s + getPersonalExpensePortion(t), 0);
 
     let diffText = "No expense data in previous month";
     if (prevExp > 0) {
@@ -1240,8 +1550,15 @@ function renderMonthlyReport(selectedMonth) {
         diffText = `${Math.abs(delta).toFixed(1)}% ${higher ? 'more' : 'less'} than ${prevMonthStr}`;
     }
 
+    // Projected Month-End Spend if viewing current month
+    const now = new Date();
+    const isCurrentMonth = selectedMonth === getCurrentMonthPrefix();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const projectedTotal = isCurrentMonth ? Math.round((exp / Math.max(1, now.getDate())) * daysInMonth) : exp;
+
     repComparisonDetails.innerHTML = `
         <div class="list-card-row"><span>Outflow vs Last Month</span><strong>${diffText}</strong></div>
+        <div class="list-card-row"><span>${isCurrentMonth ? 'Projected Month-End Spend' : 'Final Month Spend'}</span><strong>${formatCurrency(projectedTotal, true)}</strong></div>
         <div class="list-card-row"><span>Passbook Entries Audited</span><strong>${currentMonthTx.length} entries</strong></div>
     `;
 }
@@ -1258,7 +1575,8 @@ function exportToCSV() {
 
     const headers = [
         "Date", "Title", "Wallet", "To Wallet", "Category", "Type",
-        "Amount (INR)", "Wallet Prev Bal", "Wallet After Bal", "Total Prev Bal", "Total After Bal", "Note"
+        "Amount (INR)", "Personal Share", "Owed Amount", "Settled",
+        "Wallet Prev Bal", "Wallet After Bal", "Total Prev Bal", "Total After Bal", "Note"
     ];
     const rows = ordered.map(tx => {
         const tr = trailMap.get(tx.id);
@@ -1270,6 +1588,9 @@ function exportToCSV() {
             tx.category,
             tx.type,
             Number(tx.amount).toFixed(2),
+            getPersonalExpensePortion(tx).toFixed(2),
+            getRecoverablePortion(tx).toFixed(2),
+            tx.type === "lent" ? (tx.settled ? "Yes" : "No") : "",
             tr.prevWallet.toFixed(2),
             tr.afterWallet.toFixed(2),
             tr.prevTotal.toFixed(2),
@@ -1293,11 +1614,11 @@ function loadSampleTransactions() {
     const fmt = (daysAgo) => new Date(today.getTime() - daysAgo * 86400000).toISOString().split("T")[0];
 
     transactions = [
-        { id: generateId(), title: "Freelance UI Milestone", amount: 18500, type: "income", wallet: "UPI / Bank", category: "Salary", date: fmt(5), note: "Client milestone", createdAt: Date.now() - 600000 },
-        { id: generateId(), title: "ATM Cash Withdrawal", amount: 2500, type: "transfer", wallet: "UPI / Bank", toWallet: "Cash", category: "Transfer", date: fmt(4), note: "Pocket cash", createdAt: Date.now() - 500000 },
-        { id: generateId(), title: "Move to Savings", amount: 5000, type: "transfer", wallet: "UPI / Bank", toWallet: "Savings", category: "Transfer", date: fmt(3), note: "Emergency fund", createdAt: Date.now() - 400000 },
-        { id: generateId(), title: "Auto & Metro Card", amount: 320, type: "expense", wallet: "Cash", category: "Travel", date: fmt(2), note: "College commute", createdAt: Date.now() - 300000 },
-        { id: generateId(), title: "Zomato Dinner Order", amount: 540, type: "expense", wallet: "UPI / Bank", category: "Food", date: fmt(1), note: "UPI QR", createdAt: Date.now() - 200000 },
+        { id: generateId(), title: "Freelance UI Milestone", amount: 18500, type: "income", wallet: "UPI / Bank", category: "Salary", date: fmt(6), note: "Client milestone", createdAt: Date.now() - 700000 },
+        { id: generateId(), title: "ATM Cash Withdrawal", amount: 2500, type: "transfer", wallet: "UPI / Bank", toWallet: "Cash", category: "Transfer", date: fmt(5), note: "Pocket cash", createdAt: Date.now() - 600000 },
+        { id: generateId(), title: "Move to Savings", amount: 5000, type: "transfer", wallet: "UPI / Bank", toWallet: "Savings", category: "Transfer", date: fmt(4), note: "Emergency fund", createdAt: Date.now() - 500000 },
+        { id: generateId(), title: "Group Dinner Split (Rahul)", amount: 1200, type: "lent", myShare: 400, settled: false, wallet: "UPI / Bank", category: "Food", date: fmt(2), note: "Rahul owes ₹800", createdAt: Date.now() - 400000 },
+        { id: generateId(), title: "Auto & Metro Card", amount: 320, type: "expense", wallet: "Cash", category: "Travel", date: fmt(1), note: "College commute", createdAt: Date.now() - 300000 },
         { id: generateId(), title: "Cold Coffee & Snacks", amount: 180, type: "expense", wallet: "Cash", category: "Food", date: fmt(0), note: "Canteen", createdAt: Date.now() - 100000 }
     ];
 

@@ -1,12 +1,26 @@
 {
   "name": "Spendy - Personal Passbook",
   "short_name": "Spendy",
-  "description": "Clean personal passbook with Prev-to-After running balance trail, recurring bills, and Safe-to-Spend allowance.",
+  "description": "Personal passbook with Prev-to-After running balance trail, split/lent tracking, recurring bills, and Safe-to-Spend allowance.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0D11",
   "theme_color": "#0B0D11",
   "orientation": "portrait-primary",
+  "shortcuts": [
+    {
+      "name": "New Expense",
+      "short_name": "Expense",
+      "url": "./index.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bills & Splits",
+      "short_name": "Splits",
+      "url": "./index.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",

@@ -16,6 +16,8 @@
 
     --income: #34D399;
     --expense: #F87171;
+    --lent: #A78BFA;
+    --lent-soft: rgba(167, 139, 250, 0.14);
     --transfer: #60A5FA;
     --warning: #FBBF24;
 
@@ -217,7 +219,7 @@ body {
     margin: 0 auto;
 }
 
-/* Hero Card with Subtle Aurora Depth + Top Specular Highlight */
+/* Hero Card with Subtle Aurora Depth + Specular Top Highlight */
 .hero-card-wrap {
     position: relative;
     margin-bottom: 16px;
@@ -302,6 +304,14 @@ body {
     align-items: center;
     gap: 10px;
     margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.hero-chips-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
 }
 
 .meta-chip {
@@ -317,6 +327,15 @@ body {
 .meta-chip strong {
     color: var(--text-1);
     font-weight: 600;
+}
+
+.meta-chip.owed {
+    background: var(--lent-soft);
+    color: var(--lent);
+}
+
+.meta-chip.owed strong {
+    color: var(--lent);
 }
 
 .meta-chip.action:hover {
@@ -409,7 +428,7 @@ body {
     background: var(--expense);
 }
 
-/* Single Compact Due Bill Pill */
+/* Single Compact Action Strip */
 .due-bill-strip {
     display: flex;
     justify-content: space-between;
@@ -435,6 +454,10 @@ body {
     border-radius: 50%;
     background: var(--lime);
     flex-shrink: 0;
+}
+
+.dbs-dot.lent {
+    background: var(--lent);
 }
 
 .dbs-text {
@@ -477,6 +500,10 @@ body {
     background: var(--bg-pill);
 }
 
+.btn-pay-chip.settle {
+    color: var(--lent);
+}
+
 .dbs-more {
     width: 28px;
     height: 28px;
@@ -488,7 +515,7 @@ body {
     cursor: pointer;
 }
 
-/* Passbook Feed (Clean Borderless List with Tap-to-Expand Actions) */
+/* Passbook Feed */
 .passbook-header {
     display: flex;
     justify-content: space-between;
@@ -577,6 +604,7 @@ body {
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .f-chip.active {
@@ -632,7 +660,6 @@ body {
 
 .passbook-item {
     border-bottom: 1px solid var(--hairline);
-    transition: background 0.14s;
 }
 
 .passbook-item:last-child {
@@ -671,6 +698,12 @@ body {
     min-width: 0;
 }
 
+.pb-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .pb-title {
     font-weight: 600;
     font-size: 14px;
@@ -678,6 +711,21 @@ body {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.lent-pill-mini {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--lent-soft);
+    color: var(--lent);
+    flex-shrink: 0;
+}
+
+.lent-pill-mini.settled {
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--income);
 }
 
 .pb-sub {
@@ -699,6 +747,7 @@ body {
 }
 
 .pb-amount.income { color: var(--income); }
+.pb-amount.lent { color: var(--lent); }
 .pb-amount.transfer { color: var(--transfer); }
 
 .pb-trail {
@@ -739,11 +788,15 @@ body {
     cursor: pointer;
 }
 
+.pb-act-btn.settle {
+    color: var(--lent);
+}
+
 .pb-act-btn.danger {
     color: var(--expense);
 }
 
-/* Subpages: Bills, Budgets, Analytics, Audit */
+/* Subpages */
 .subpage-header {
     display: flex;
     justify-content: space-between;
@@ -800,11 +853,17 @@ body {
     font-weight: 700;
 }
 
+.panel-hint {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 4px;
+}
+
 .panel-top-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
 }
 
 .muted-tag {
@@ -945,9 +1004,25 @@ body {
 .bt-top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-weight: 600;
     font-size: 13.5px;
     margin-bottom: 8px;
+    gap: 8px;
+}
+
+.pace-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(251, 191, 36, 0.14);
+    color: var(--warning);
+}
+
+.pace-badge.over {
+    background: rgba(248, 113, 113, 0.14);
+    color: var(--expense);
 }
 
 .bt-foot {
@@ -986,6 +1061,7 @@ body {
 
 .income-text { color: var(--income); }
 .expense-text { color: var(--expense); }
+.lent-text { color: var(--lent); }
 .lime-text { color: var(--lime); }
 
 .charts-grid {
@@ -1005,7 +1081,7 @@ body {
 }
 
 /* ============================================================================
-   BOTTOM SHEET COMPOSER (Refined 0.5 Polish: Frosted Slate Impact Pill + Chips)
+   BOTTOM SHEET COMPOSER
 ============================================================================ */
 .sheet-backdrop {
     position: fixed;
@@ -1053,6 +1129,55 @@ body {
     font-weight: 700;
 }
 
+.sheet-header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sms-paste-pill {
+    background: var(--bg-elevated);
+    border: none;
+    color: var(--text-2);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sms-paste-pill:hover, .sms-paste-pill.active {
+    color: var(--lime);
+    background: var(--bg-pill);
+}
+
+.sms-parser-drawer {
+    background: var(--bg-canvas);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 12px;
+}
+
+.sms-area {
+    border: none;
+    padding: 6px;
+    font-size: 12.5px;
+    resize: none;
+}
+
+.sms-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    padding: 0 4px;
+}
+
+.sms-hint {
+    font-size: 11px;
+    color: var(--text-3);
+}
+
 .sheet-sub {
     font-size: 12.5px;
     color: var(--text-2);
@@ -1070,10 +1195,10 @@ body {
     cursor: pointer;
 }
 
-/* 3-Way Segmented Pill Switch */
-.flow-pill-bar {
+/* 4-Way Segmented Pill Switch */
+.flow-pill-bar.four-way {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     background: var(--bg-canvas);
     padding: 4px;
     border-radius: 999px;
@@ -1084,9 +1209,9 @@ body {
     border: none;
     background: transparent;
     color: var(--text-3);
-    padding: 8px 6px;
+    padding: 8px 4px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s;
@@ -1097,7 +1222,6 @@ body {
     color: var(--bg-canvas);
 }
 
-/* Hero Amount Input */
 .hero-amount-wrap {
     display: flex;
     align-items: center;
@@ -1125,7 +1249,7 @@ body {
     outline: none;
 }
 
-/* Calm Frosted Slate Balance Impact Pill (Zero Neon Glow) */
+/* Calm Frosted Slate Balance Impact Pill */
 .impact-pill-row {
     display: flex;
     justify-content: center;
@@ -1157,7 +1281,6 @@ body {
     color: var(--warning);
 }
 
-/* Smart Quick-Tap Merchant Chips */
 .smart-chips-scroller {
     display: flex;
     gap: 7px;
@@ -1189,7 +1312,6 @@ body {
     color: var(--text-1);
 }
 
-/* Compact Pill Selectors Row */
 .pill-selectors-row {
     display: flex;
     gap: 8px;
@@ -1199,17 +1321,55 @@ body {
 
 .selector-pill {
     flex: 1;
-    min-width: 100px;
+    min-width: 96px;
     background: var(--bg-elevated);
     border: none;
     color: var(--text-1);
-    padding: 9px 11px;
+    padding: 9px 10px;
     border-radius: 12px;
     font-family: var(--font-sans);
     font-size: 12px;
     font-weight: 600;
     outline: none;
     cursor: pointer;
+}
+
+/* Partial Split Box inside Lend/Split Mode */
+.split-share-panel {
+    background: var(--bg-canvas);
+    border-radius: 13px;
+    padding: 10px 13px;
+    margin-bottom: 10px;
+}
+
+.split-share-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-2);
+}
+
+.mini-num-input {
+    width: 125px;
+    background: var(--bg-elevated);
+    border: none;
+    border-radius: 9px;
+    padding: 6px 10px;
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: right;
+    outline: none;
+}
+
+.split-share-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--lent);
+    margin-top: 5px;
 }
 
 .composer-inputs {
@@ -1231,6 +1391,16 @@ body {
     padding: 13px 16px;
     border-radius: 15px;
     font-weight: 600;
+    cursor: pointer;
+}
+
+.full-btn {
+    width: 100%;
+    text-align: center;
+    display: block;
+}
+
+.file-upload-label {
     cursor: pointer;
 }
 
@@ -1295,7 +1465,7 @@ body {
 
 .empty-state-clean {
     text-align: center;
-    padding: 44px 16px;
+    padding: 36px 16px;
     color: var(--text-3);
     font-size: 13px;
 }
@@ -1411,7 +1581,6 @@ body {
         grid-template-columns: 1fr 1fr;
     }
 
-    /* Native Android Bottom Sheet */
     .sheet-backdrop {
         align-items: flex-end;
         padding: 0;
@@ -1432,7 +1601,6 @@ body {
         margin: 0 auto 12px;
     }
 
-    /* Floating Android Navigation Dock */
     .bottom-dock {
         display: flex;
         position: fixed;
